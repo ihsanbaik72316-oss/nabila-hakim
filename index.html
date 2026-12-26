@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Perjalanan di Galaksi Bima Sakti</title>
+
+  <!-- Google Fonts untuk tipografi yang natural dan elegan -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Space+Mono:wght@400&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Kanvas Galaksi Bima Sakti & Warp Speed -->
+  <canvas id="galaxy-canvas"></canvas>
+
+  <!-- Efek Vignette Halus -->
+  <div class="vignette"></div>
+
+  <!-- =========================================================
+       AUDIO LATAR
+       Ganti atribut src di bawah dengan file MP3 milikmu,
+       contoh: src="lagu-favorit.mp3" atau link direct MP3.
+       Jika file belum ada, script otomatis memutar ambient luar angkasa.
+       ========================================================= -->
+  <audio id="bg-music" loop preload="auto">
+    <source src="" type="audio/mpeg" />
+  </audio>
+
+  <!-- Tombol Kontrol Musik Melayang -->
+  <button id="music-toggle" class="music-btn" aria-label="Putar atau jeda musik">
+    <span class="eq-bars" aria-hidden="true">
+      <i></i><i></i><i></i><i></i>
+    </span>
+    <span id="music-label">Audio Off</span>
+  </button>
+
+  <!-- UFO Transisi yang Melintas Saat Pindah Planet -->
+  <div id="ufo-flyer" class="ufo-flyer" aria-hidden="true">
+    <svg viewBox="0 0 180 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="90" cy="60" rx="64" ry="18" fill="url(#ufoGlow)" opacity="0.45"/>
+      <path d="M52 44C52 24 69 12 90 12C111 12 128 24 128 44H52Z" fill="url(#domeGrad)" opacity="0.88"/>
+      <ellipse cx="90" cy="46" rx="66" ry="15" fill="url(#hullGrad)"/>
+      <circle cx="52" cy="46" r="3.5" fill="#FFE6A7"/>
+      <circle cx="71" cy="52" r="3.5" fill="#A5F3FC"/>
+      <circle cx="90" cy="54" r="3.5" fill="#FFE6A7"/>
+      <circle cx="109" cy="52" r="3.5" fill="#A5F3FC"/>
+      <circle cx="128" cy="46" r="3.5" fill="#FFE6A7"/>
+      <defs>
+        <radialGradient id="ufoGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(90 60) scale(64 18)">
+          <stop stop-color="#8BE9FD"/>
+          <stop offset="1" stop-color="#8BE9FD" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="domeGrad" x1="90" y1="12" x2="90" y2="44" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#E0F7FF" stop-opacity="0.9"/>
+          <stop offset="1" stop-color="#60A5FA" stop-opacity="0.35"/>
+        </linearGradient>
+        <linearGradient id="hullGrad" x1="24" y1="46" x2="156" y2="46" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#334155"/>
+          <stop offset="0.5" stop-color="#94A3B8"/>
+          <stop offset="1" stop-color="#334155"/>
+        </linearGradient>
+      </defs>
+    </svg>
+  </div>
+
+  <!-- Wadah Utama Cerita -->
+  <main id="stage" class="stage">
+    <!-- ========== ADEGAN 0: INTRO ALIEN & UFO ========== -->
+    <section class="scene active" data-scene="0" data-planet-color="#67e8f9">
+      <div class="intro-layout">
+        <div class="alien-hero" aria-hidden="true">
+          <div class="ufo-hover">
+            <svg class="ufo-svg" viewBox="0 0 220 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <ellipse cx="110" cy="88" rx="48" ry="26" fill="url(#beamGrad)" opacity="0.28"/>
+              <path d="M68 54C68 30 87 16 110 16C133 16 152 30 152 54H68Z" fill="url(#introDome)"/>
+              <ellipse cx="110" cy="56" rx="78" ry="18" fill="url(#introHull)"/>
+              <ellipse cx="110" cy="60" rx="52" ry="6" fill="#0F172A" opacity="0.45"/>
+              <circle cx="64" cy="56" r="4" fill="#FDE68A"/>
+              <circle cx="87" cy="63" r="4" fill="#7DD3FC"/>
+              <circle cx="110" cy="65" r="4" fill="#FDE68A"/>
+              <circle cx="133" cy="63" r="4" fill="#7DD3FC"/>
+              <circle cx="156" cy="56" r="4" fill="#FDE68A"/>
+              <defs>
+                <linearGradient id="beamGrad" x1="110" y1="62" x2="110" y2="114" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#A5F3FC" stop-opacity="0.7"/>
+                  <stop offset="1" stop-color="#A5F3FC" stop-opacity="0"/>
+                </linearGradient>
+                <linearGradient id="introDome" x1="110" y1="16" x2="110" y2="54" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#E0F2FE" stop-opacity="0.9"/>
+                  <stop offset="1" stop-color="#38BDF8" stop-opacity="0.25"/>
+                </linearGradient>
+                <linearGradient id="introHull" x1="32" y1="56" x2="188" y2="56" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#1E293B"/>
+                  <stop offset="0.5" stop-color="#CBD5E1"/>
+                  <stop offset="1" stop-color="#1E293B"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+
+          <div class="alien-float">
+            <svg class="alien-svg" viewBox="0 0 120 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Antena -->
+              <path d="M48 34C44 20 38 14 34 12" stroke="#86EFAC" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="33" cy="11" r="4.5" fill="#BEF264"/>
+              <path d="M72 34C76 20 82 14 86 12" stroke="#86EFAC" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="87" cy="11" r="4.5" fill="#BEF264"/>
+              <!-- Badan -->
+              <path d="M38 104C38 86 47 76 60 76C73 76 82 86 82 104L78 118H42L38 104Z" fill="#4ADE80"/>
+              <!-- Tangan melambai -->
+              <path class="wave-arm" d="M80 86C91 80 96 71 98 63" stroke="#86EFAC" stroke-width="8" stroke-linecap="round"/>
+              <path d="M40 88C31 92 26 99 25 106" stroke="#86EFAC" stroke-width="8" stroke-linecap="round"/>
+              <!-- Kepala -->
+              <ellipse cx="60" cy="54" rx="28" ry="26" fill="url(#alienHead)"/>
+              <!-- Mata ramah -->
+              <ellipse cx="49" cy="53" rx="6.5" ry="8.5" fill="#0F172A"/>
+              <circle cx="51" cy="50" r="2.2" fill="#FFFFFF"/>
+              <ellipse cx="71" cy="53" rx="6.5" ry="8.5" fill="#0F172A"/>
+              <circle cx="73" cy="50" r="2.2" fill="#FFFFFF"/>
+              <!-- Pipi & senyum -->
+              <ellipse cx="41" cy="61" rx="4" ry="2" fill="#FDA4AF" opacity="0.55"/>
+              <ellipse cx="79" cy="61" rx="4" ry="2" fill="#FDA4AF" opacity="0.55"/>
+              <path d="M53 65C56 69 64 69 67 65" stroke="#0F172A" stroke-width="2.4" stroke-linecap="round"/>
+              <defs>
+                <radialGradient id="alienHead" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(52 44) scale(36)">
+                  <stop stop-color="#BBF7D0"/>
+                  <stop offset="1" stop-color="#22C55E"/>
+                </radialGradient>
+              </defs>
+            </svg>
+          </div>
+        </div>
+
+        <div class="editorial-copy center-copy">
+          <p class="eyebrow type-target" data-speed="28">TRANSMISI MASUK · SEKTOR BIMA SAKTI</p>
+          <h1 class="display-title type-target" data-speed="34">Halo, penjelajah bintang.</h1>
+          <p class="story-text type-target" data-speed="22">
+            Aku datang dari gugus bintang jauh hanya untuk menjemputmu malam ini.
+            Ada lima planet kecil yang menyimpan beberapa kata terima kasih yang sudah lama ingin disampaikan.
+          </p>
+          <div class="actions reveal-after-type">
+            <button class="primary-btn" data-action="start">
+              Naik ke UFO &amp; Mulai Perjalanan
+              <span class="btn-arrow">→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== PLANET 1: UCAPAN TERIMA KASIH UTAMA ========== -->
+    <section class="scene" data-scene="1" data-planet-color="#f5c98d">
+      <div class="planet-orb orb-1" aria-hidden="true"></div>
+      <div class="editorial-copy single-col">
+        <p class="eyebrow type-target" data-speed="26">PLANET 01 · AURELIA</p>
+        <h2 class="section-title type-target" data-speed="32">Terima kasih sudah menjadi cahaya yang tenang.</h2>
+        <p class="story-text lead-text type-target" data-speed="20">
+          Di antara miliaran bintang yang bergerak cepat dan saling berjauhan, kamu terasa seperti gravitasi yang lembut—yang tidak pernah memaksa, tapi selalu membuat segalanya terasa punya tempat untuk pulang.
+        </p>
+        <p class="story-text type-target" data-speed="19">
+          Terima kasih untuk setiap waktu, tawa yang sederhana, dan kesabaranmu saat hari-hari terasa sedikit terlalu bising. Kehadiranmu mungkin terasa biasa bagimu, tapi bagi seseorang di sini, itu adalah orbit terbaik yang pernah ditemukan.
+        </p>
+
+        <div class="actions reveal-after-type">
+          <button class="ghost-btn" data-action="prev">← Kembali</button>
+          <button class="primary-btn" data-action="next">
+            Planet Selanjutnya
+            <span class="btn-arrow">→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== PLANET 2 (TEMPLATE SIAP ISI) ========== -->
+    <section class="scene" data-scene="2" data-planet-color="#7dd3fc">
+      <div class="planet-orb orb-2" aria-hidden="true"></div>
+      <div class="split-layout">
+        <!-- [GANTI FOTO PLANET 2]: Ubah src="https://..." ke file foto pilihanmu -->
+        <figure class="photo-float">
+          <div class="photo-ring">
+            <img
+              src="https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=900&q=80"
+              alt="Foto kenangan Planet 2"
+            />
+          </div>
+          <figcaption class="photo-caption">Momen Pertama · [Ganti keterangan foto]</figcaption>
+        </figure>
+
+        <div class="editorial-copy">
+          <!-- [GANTI TEKS PLANET 2] -->
+          <p class="eyebrow type-target" data-speed="24">PLANET 02 · LYRA</p>
+          <h2 class="section-title type-target" data-speed="30">[Judul Momen di Planet 2]</h2>
+          <p class="story-text type-target" data-speed="19">
+            [Tulis ucapan atau cerita kenanganmu di sini. Misalnya tentang pertama kali kalian mengobrol santai atau kejadian kecil yang ternyata masih diingat sampai sekarang.]
+          </p>
+
+          <!-- [GANTI PERTANYAAN & JAWABAN PLANET 2] -->
+          <div class="interactive-prompt reveal-after-type">
+            <p class="prompt-question">Kalau bisa mengulang satu hari ini, kamu mau ulang bagian mana?</p>
+            <div class="prompt-options">
+              <button class="pill-btn" data-reply="Pilihan yang manis. Semoga suatu saat ada hari lain yang terasa sama tenangnya.">Bagian ngobrolnya</button>
+              <button class="pill-btn" data-reply="Tawa yang sederhana memang paling lama tinggal di ingatan.">Bagian ketawanya</button>
+            </div>
+            <p class="prompt-feedback" aria-live="polite"></p>
+          </div>
+
+          <div class="actions reveal-after-type">
+            <button class="ghost-btn" data-action="prev">← Sebelumnya</button>
+            <button class="primary-btn" data-action="next">
+              Planet Selanjutnya
+              <span class="btn-arrow">→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== PLANET 3 (TEMPLATE SIAP ISI) ========== -->
+    <section class="scene" data-scene="3" data-planet-color="#c4b5fd">
+      <div class="planet-orb orb-3" aria-hidden="true"></div>
+      <div class="split-layout reverse">
+        <!-- [GANTI FOTO PLANET 3] -->
+        <figure class="photo-float tilt-right">
+          <div class="polaroid-frame">
+            <img
+              src="https://images.unsplash.com/photo-1444703686981-a3abbc4d4fe3?auto=format&fit=crop&w=900&q=80"
+              alt="Foto kenangan Planet 3"
+            />
+            <span class="polaroid-note">[Catatan singkat di bawah foto]</span>
+          </div>
+        </figure>
+
+        <div class="editorial-copy">
+          <!-- [GANTI TEKS PLANET 3] -->
+          <p class="eyebrow type-target" data-speed="24">PLANET 03 · NEBULA VEIL</p>
+          <h2 class="section-title type-target" data-speed="30">[Hal yang Paling Disyukuri]</h2>
+          <p class="story-text type-target" data-speed="19">
+            [Isi pesan di sini tentang hal kecil dari dirinya yang paling kamu hargai—seperti cara mendengarkan, selera humor, atau dukungan sederhana yang berarti besar.]
+          </p>
+
+          <!-- Kartu Flip Interaktif [GANTI ISI KARTU DEPAN & BELAKANG] -->
+          <div class="flip-wrap reveal-after-type">
+            <button class="flip-card" type="button" aria-label="Balik kartu pesan">
+              <div class="flip-inner">
+                <div class="flip-front">
+                  <span class="flip-label">KETUK UNTUK MEMBUKA CATATAN</span>
+                  <strong>Ada satu hal kecil yang jarang diucapkan.</strong>
+                </div>
+                <div class="flip-back">
+                  <span class="flip-label">CATATAN RAHASIA</span>
+                  <strong>[Tulis pesan rahasia singkatmu di sini.]</strong>
+                </div>
+              </div>
+            </button>
+          </div>
+
+          <div class="actions reveal-after-type">
+            <button class="ghost-btn" data-action="prev">← Sebelumnya</button>
+            <button class="primary-btn" data-action="next">
+              Planet Selanjutnya
+              <span class="btn-arrow">→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== PLANET 4 (TEMPLATE SIAP ISI) ========== -->
+    <section class="scene" data-scene="4" data-planet-color="#6ee7b7">
+      <div class="planet-orb orb-4" aria-hidden="true"></div>
+      <div class="split-layout">
+        <!-- [GANTI FOTO PLANET 4] -->
+        <figure class="photo-float">
+          <div class="photo-ring ring-emerald">
+            <img
+              src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=900&q=80"
+              alt="Foto kenangan Planet 4"
+            />
+          </div>
+          <figcaption class="photo-caption">Harapan Baru · [Ganti keterangan foto]</figcaption>
+        </figure>
+
+        <div class="editorial-copy">
+          <!-- [GANTI TEKS PLANET 4] -->
+          <p class="eyebrow type-target" data-speed="24">PLANET 04 · VERDANT</p>
+          <h2 class="section-title type-target" data-speed="30">[Doa &amp; Harapan Baik]</h2>
+          <p class="story-text type-target" data-speed="19">
+            [Tulis harapan baikmu untuk hari-hari ke depan. Semoga selalu sehat, diberi langkah yang ringan, dan dikelilingi hal-hal yang membuat tersenyum.]
+          </p>
+
+          <!-- [GANTI PERTANYAAN PLANET 4] -->
+          <div class="interactive-prompt reveal-after-type">
+            <p class="prompt-question">Kalau nanti ada perjalanan baru, mau ke mana dulu?</p>
+            <div class="prompt-options">
+              <button class="pill-btn" data-reply="Langit malam di tempat sepi memang selalu jadi pilihan yang tepat.">Lihat bintang di bukit</button>
+              <button class="pill-btn" data-reply="Suara ombak dan angin sore juga terdengar menyenangkan.">Menepi ke dekat laut</button>
+            </div>
+            <p class="prompt-feedback" aria-live="polite"></p>
+          </div>
+
+          <div class="actions reveal-after-type">
+            <button class="ghost-btn" data-action="prev">← Sebelumnya</button>
+            <button class="primary-btn" data-action="next">
+              Planet Terakhir
+              <span class="btn-arrow">→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== PLANET 5 (TEMPLATE SIAP ISI) ========== -->
+    <section class="scene" data-scene="5" data-planet-color="#fda4af">
+      <div class="planet-orb orb-5" aria-hidden="true"></div>
+      <div class="editorial-copy single-col center-copy">
+        <!-- [GANTI FOTO PLANET 5] -->
+        <figure class="photo-float final-photo">
+          <div class="photo-ring ring-rose">
+            <img
+              src="https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?auto=format&fit=crop&w=900&q=80"
+              alt="Foto penutup Planet 5"
+            />
+          </div>
+        </figure>
+
+        <!-- [GANTI TEKS PENUTUP PLANET 5] -->
+        <p class="eyebrow type-target" data-speed="24">PLANET 05 · SOLIS</p>
+        <h2 class="section-title type-target" data-speed="30">Terima kasih sudah ikut sampai akhir.</h2>
+        <p class="story-text type-target" data-speed="19">
+          [Tulis kalimat penutup paling tulusmu di sini. Perjalanan lima planet ini mungkin selesai di layar, tapi rasa terima kasihnya akan tetap tinggal di langit yang sama.]
+        </p>
+
+        <div class="actions reveal-after-type">
+          <button class="ghost-btn" data-action="prev">← Sebelumnya</button>
+          <button class="primary-btn" data-action="restart">Ulangi Perjalanan ↻</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Navigasi Indikator 5 Planet di Bawah -->
+  <nav id="planet-nav" class="planet-nav hidden" aria-label="Navigasi planet">
+    <button class="nav-dot" data-go="1" title="Planet 1"><span>01</span></button>
+    <button class="nav-dot" data-go="2" title="Planet 2"><span>02</span></button>
+    <button class="nav-dot" data-go="3" title="Planet 3"><span>03</span></button>
+    <button class="nav-dot" data-go="4" title="Planet 4"><span>04</span></button>
+    <button class="nav-dot" data-go="5" title="Planet 5"><span>05</span></button>
+  </nav>
+
+  <script src="script.js"></script>
+</body>
+</html>
