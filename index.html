@@ -1,405 +1,170 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080B1C">
-
-  <title>The Journey Across the Milky Way</title>
-
-  <!-- FONT WEBSITE -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Orbitron:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-  <!-- FILE CSS -->
-  <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE JOURNEY ACROSS THE MILKY WAY</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Orbitron:wght@500;700&family=Space+Grotesk:wght@500;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
 </head>
-
 <body>
-
-  <!-- BACKGROUND GALAXY -->
-  <div id="galaxy-background">
-    <canvas id="star-canvas"></canvas>
-    <div class="nebula nebula-one"></div>
-    <div class="nebula nebula-two"></div>
-    <div class="nebula nebula-three"></div>
+  <div class="cosmos-bg" id="cosmosBg" aria-hidden="true">
+    <canvas id="starCanvas"></canvas>
+    <div class="nebula nebula-one" id="nebulaOne"></div>
+    <div class="nebula nebula-two" id="nebulaTwo"></div>
   </div>
 
-
-  <!-- MUSIC PLAYER -->
-  <div class="music-player" id="music-player">
-    <button id="music-toggle" aria-label="Putar atau jeda musik">
-      <span id="music-icon">♫</span>
-    </button>
-
-    <div class="music-info">
-      <span class="music-title">OUR LITTLE UNIVERSE</span>
-      <div class="music-visualizer" id="music-visualizer">
-        <i></i><i></i><i></i><i></i><i></i>
-      </div>
+  <header class="top-hud">
+    <span class="orbit-label" id="hudStatus">OPENING SCENE</span>
+    <div class="hud-actions">
+      <button class="hud-btn" id="toggleMusicBtn" type="button">Music: Off</button>
+      <button class="hud-btn" id="toggleSfxBtn" type="button">SFX: On</button>
     </div>
+  </header>
 
-    <audio id="background-music" loop>
-      <source src="happiness.mp3" type="audio/mpeg">
-    </audio>
-  </div>
+  <main class="viewport">
+    <!-- Opening Scene -->
+    <section class="scene scene-active" id="openingScene" aria-label="Opening Scene">
+      <p class="orbit-label">MILKY WAY EXPEDITION</p>
+      <h1 class="main-title">THE JOURNEY ACROSS THE MILKY WAY</h1>
+      <p class="tagline">A Little Journey Through the Galaxy, Made Just for You.</p>
 
+      <div class="ship-stage" id="openingShipStage">
+        <!-- UFO 3D Cartoon -->
+        <svg class="ufo-svg" id="ufoSvg" viewBox="0 0 240 130" aria-label="UFO">
+          <defs>
+            <radialGradient id="domeGrad" cx="45%" cy="30%" r="65%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9" />
+              <stop offset="45%" stop-color="#B8D9FF" stop-opacity="0.65" />
+              <stop offset="100%" stop-color="#563B91" stop-opacity="0.7" />
+            </radialGradient>
+            <linearGradient id="hullGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#A77CEB" />
+              <stop offset="55%" stop-color="#563B91" />
+              <stop offset="100%" stop-color="#161D42" />
+            </linearGradient>
+          </defs>
+          <ellipse cx="120" cy="112" rx="68" ry="10" fill="#B8D9FF" opacity="0.16" />
+          <path d="M 74 62 C 78 24, 162 24, 166 62 Z" fill="url(#domeGrad)" stroke="#B8D9FF" stroke-width="2.5" />
+          <ellipse cx="120" cy="68" rx="88" ry="22" fill="url(#hullGrad)" stroke="#F09AD5" stroke-width="2" />
+          <ellipse cx="120" cy="73" rx="64" ry="11" fill="#161D42" opacity="0.7" />
+          <circle cx="72" cy="70" r="5" fill="#F09AD5" />
+          <circle cx="104" cy="76" r="5" fill="#B8D9FF" />
+          <circle cx="136" cy="76" r="5" fill="#F09AD5" />
+          <circle cx="168" cy="70" r="5" fill="#B8D9FF" />
+        </svg>
 
-  <!-- STAR COLLECTION -->
-  <div class="star-counter" id="star-counter">
-    <span class="counter-star">✦</span>
-    <span id="star-count">0</span>
-    <span class="counter-label">STARS</span>
-  </div>
+        <!-- Karakter Alien Chibi: Agum -->
+        <svg class="agum-svg agum-idle" id="agumSvg" viewBox="0 0 160 160" aria-label="Agum">
+          <line x1="80" y1="14" x2="80" y2="38" stroke="#F09AD5" stroke-width="4" stroke-linecap="round" />
+          <circle cx="80" cy="12" r="7" fill="#F09AD5" />
+          <circle cx="28" cy="92" r="9" fill="#A77CEB" />
+          <circle cx="132" cy="92" r="9" fill="#A77CEB" />
+          <rect x="36" y="38" width="88" height="88" rx="38" fill="#A77CEB" />
+          <rect x="45" y="47" width="70" height="70" rx="30" fill="#cbb2f5" />
+          <ellipse cx="65" cy="76" rx="8.5" ry="11.5" fill="#080B1C" />
+          <ellipse cx="95" cy="76" rx="8.5" ry="11.5" fill="#080B1C" />
+          <circle cx="68" cy="72" r="3" fill="#ffffff" />
+          <circle cx="98" cy="72" r="3" fill="#ffffff" />
+          <ellipse cx="54" cy="91" rx="6" ry="3.2" fill="#F09AD5" opacity="0.75" />
+          <ellipse cx="106" cy="91" rx="6" ry="3.2" fill="#F09AD5" opacity="0.75" />
+          <path id="agumMouthPath" d="M 68 97 Q 80 107 92 97" stroke="#080B1C" stroke-width="3.8" fill="none" stroke-linecap="round" />
+        </svg>
+      </div>
 
-
-  <!-- MAIN EXPERIENCE -->
-  <main id="experience">
-
-
-    <!-- ==================================
-         OPENING: FIRST CONTACT
-    =================================== -->
-
-    <section class="scene opening-scene active" id="opening-scene">
-
-      <div class="opening-content">
-
-        <p class="eyebrow">A LITTLE ADVENTURE FOR SOMEONE SPECIAL</p>
-
-        <h1 class="main-title">
-          THE JOURNEY<br>
-          <span>ACROSS THE</span><br>
-          MILKY WAY
-        </h1>
-
-        <p class="opening-subtitle">
-          A little universe, a little journey,
-          and a thousand things worth remembering.
+      <div class="agum-box">
+        <span class="orbit-label">AGUM</span>
+        <p id="openingAgumText">
+          Hai! Aku Agum. Yuk naik UFO bareng dan mulai perjalanan keliling galaksi ini.
         </p>
-
-        <!-- ALIEN CHARACTER -->
-        <div class="alien-container" id="opening-alien">
-
-          <div class="alien-glow"></div>
-
-          <div class="alien-character">
-            <div class="alien-antenna"></div>
-
-            <div class="alien-head">
-              <div class="alien-eye left-eye"></div>
-              <div class="alien-eye right-eye"></div>
-              <div class="alien-mouth"></div>
-              <div class="alien-blush left-blush"></div>
-              <div class="alien-blush right-blush"></div>
-            </div>
-
-            <div class="alien-body">
-              <div class="alien-belly"></div>
-            </div>
-
-            <div class="alien-arm left-arm"></div>
-            <div class="alien-arm right-arm"></div>
-          </div>
-
-        </div>
-
-
-        <!-- ALIEN DIALOGUE -->
-        <div class="dialogue-box" id="opening-dialogue">
-
-          <span class="dialogue-name">LILUL</span>
-
-          <p id="opening-dialogue-text">
-            Hellooo, Biyya! Akhirnya kamu datang juga!
-          </p>
-
-          <span class="dialogue-indicator">▼</span>
-
-        </div>
-
-
-        <!-- START BUTTON -->
-        <button class="main-button" id="start-journey">
-          Naik ke UFO & Mulai Perjalanan
-          <span>→</span>
-        </button>
-
       </div>
 
-
-      <!-- UFO -->
-      <div class="ufo-container opening-ufo" id="main-ufo">
-
-        <div class="ufo-light"></div>
-
-        <div class="ufo-dome">
-          <div class="ufo-alien-shadow"></div>
-        </div>
-
-        <div class="ufo-body">
-          <div class="ufo-window"></div>
-          <div class="ufo-window"></div>
-          <div class="ufo-window"></div>
-        </div>
-
-        <div class="ufo-bottom-light"></div>
-
-      </div>
-
+      <button class="primary-btn" id="startJourneyBtn" type="button">Start Journey</button>
     </section>
 
+    <!-- Planet Scene -->
+    <section class="scene" id="planetScene" aria-live="polite">
+      <div class="planet-header">
+        <span class="orbit-label" id="planetStepLabel">PLANET 1 OF 5</span>
+        <h2 class="planet-title" id="planetTitle">Planet of Gratitude</h2>
+      </div>
 
-
-    <!-- ==================================
-         SPACE TRAVEL TRANSITION
-    =================================== -->
-
-    <section class="scene travel-scene" id="travel-scene">
-
-      <div class="travel-content">
-        <p class="eyebrow">INTERSTELLAR TRAVEL</p>
-
-        <h2 id="travel-title">Preparing for takeoff...</h2>
-
-        <p id="travel-description">
-          Hold on tight. Our little adventure is beginning.
-        </p>
-
-        <div class="travel-loader">
-          <div class="travel-loader-bar" id="travel-loader-bar"></div>
+      <div class="agum-companion">
+        <div class="agum-mini-slot" id="planetAgumSlot"></div>
+        <div class="agum-box">
+          <span class="orbit-label">AGUM</span>
+          <p id="agumDialogue"></p>
         </div>
       </div>
 
-      <div class="travel-stars" id="travel-stars"></div>
+      <div class="planet-stage" id="planetStage">
+        <!-- Planet 1: Hologram Surat -->
+        <div class="planet-content" data-planet="1">
+          <div class="hologram-card" id="gratitudeCard">
+            <span class="orbit-label">HOLOGRAM TRANSMISSION</span>
+            <p class="body-copy" id="gratitudeText"></p>
+          </div>
+          <button class="soft-btn" id="gratitudeRevealBtn" type="button">Open Gratitude Note</button>
+        </div>
 
-    </section>
+        <!-- Planet 2: Foto di samping mobil -->
+        <div class="planet-content" data-planet="2">
+          <figure class="photo-frame">
+            <img src="images/planet2.jpg" alt="Kenangan berdua di samping mobil" />
+            <figcaption class="body-copy" id="memoryCaption"></figcaption>
+          </figure>
+        </div>
 
+        <!-- Planet 3: Foto mata tertutup + 3 bintang interaktif -->
+        <div class="planet-content" data-planet="3">
+          <figure class="photo-frame compact-photo">
+            <img src="images/planet3.jpg" alt="Kenangan berdua dengan mata tertutup" />
+          </figure>
+          <p class="hint-text">Sentuh tiga bintang kecil di bawah untuk membuka pesan hal-hal kecil:</p>
+          <div class="star-nodes" id="planet3Stars">
+            <button class="star-node" type="button" data-note="0" aria-label="Bintang kecil 1">✦</button>
+            <button class="star-node" type="button" data-note="1" aria-label="Bintang kecil 2">✦</button>
+            <button class="star-node" type="button" data-note="2" aria-label="Bintang kecil 3">✦</button>
+          </div>
+          <div class="note-reveal" id="planet3Note">Belum ada bintang yang disentuh.</div>
+        </div>
 
+        <!-- Planet 4: Close-up Biyya + kartu kecil -->
+        <div class="planet-content" data-planet="4">
+          <figure class="photo-frame compact-photo">
+            <img src="images/planet4.jpg" alt="Foto close-up Biyya" />
+          </figure>
+          <p class="body-copy" id="biyyaMessage"></p>
+          <button class="soft-btn" id="openBiyyaCardBtn" type="button">Open Little Card</button>
+          <div class="note-reveal hidden-note" id="biyyaExtraCard"></div>
+        </div>
 
-    <!-- ==================================
-         PLANET JOURNEY
-         Konten planet akan ditampilkan
-         satu per satu oleh JavaScript.
-    =================================== -->
-
-    <section class="scene planet-scene" id="planet-scene">
-
-      <!-- PLANET ENVIRONMENT -->
-      <div class="planet-environment" id="planet-environment">
-
-        <div class="planet-orbit orbit-one"></div>
-        <div class="planet-orbit orbit-two"></div>
-
-        <div class="planet-decoration planet-decoration-one"></div>
-        <div class="planet-decoration planet-decoration-two"></div>
-
-        <div class="planet-object" id="planet-object"></div>
-
+        <!-- Planet 5: Foto filter lucu + bintang penutup -->
+        <div class="planet-content" data-planet="5">
+          <figure class="photo-frame compact-photo">
+            <img src="images/planet5.jpg" alt="Foto berdua dengan filter lucu" />
+          </figure>
+          <p class="body-copy" id="finalSummary"></p>
+          <button class="final-star-btn" id="finalStarBtn" type="button">★ Touch Final Star</button>
+          <div class="note-reveal hidden-note" id="finalClosingNote"></div>
+        </div>
       </div>
 
-
-      <!-- PLANET CONTENT -->
-      <div class="planet-content" id="planet-content">
-
-        <div class="planet-heading">
-
-          <p class="eyebrow" id="planet-subtitle">
-            A NEW PLACE TO EXPLORE
-          </p>
-
-          <h2 id="planet-title">
-            Welcome to a New Planet
-          </h2>
-
-          <p class="planet-description" id="planet-description">
-            Every planet has its own little story.
-          </p>
-
-        </div>
-
-
-        <!-- ALIEN GUIDE -->
-        <div class="guide-area">
-
-          <div class="guide-alien" id="guide-alien">
-
-            <div class="alien-glow"></div>
-
-            <div class="alien-character">
-              <div class="alien-antenna"></div>
-
-              <div class="alien-head">
-                <div class="alien-eye left-eye"></div>
-                <div class="alien-eye right-eye"></div>
-                <div class="alien-mouth"></div>
-                <div class="alien-blush left-blush"></div>
-                <div class="alien-blush right-blush"></div>
-              </div>
-
-              <div class="alien-body">
-                <div class="alien-belly"></div>
-              </div>
-
-              <div class="alien-arm left-arm"></div>
-              <div class="alien-arm right-arm"></div>
-            </div>
-
-          </div>
-
-          <div class="guide-dialogue">
-            <span class="dialogue-name">LILUL</span>
-
-            <p id="alien-dialogue">
-              Wah, kita sudah sampai!
-            </p>
-          </div>
-
-        </div>
-
-
-        <!-- PLANET STORY -->
-        <div class="story-card" id="story-card">
-
-          <div class="story-card-inner">
-
-            <span class="story-label" id="story-label">
-              A LITTLE MESSAGE
-            </span>
-
-            <h3 id="story-heading">
-              Something I Want You to Know
-            </h3>
-
-            <div class="story-text" id="story-text">
-              <!-- Isi cerita planet dimasukkan melalui JavaScript -->
-            </div>
-
-            <!-- PLANET IMAGE -->
-            <div class="planet-photo-wrapper" id="planet-photo-wrapper">
-
-              <img
-                src=""
-                alt="A special memory"
-                class="planet-photo"
-                id="planet-photo"
-              >
-
-            </div>
-
-
-            <!-- INTERACTIVE PLANET ACTIVITY -->
-            <div class="planet-interaction" id="planet-interaction">
-
-              <!-- Bintang interaktif Planet 3 -->
-              <div class="little-stars" id="little-stars">
-
-                <button class="memory-star" data-note="0" aria-label="Buka pesan bintang pertama">✦</button>
-
-                <button class="memory-star" data-note="1" aria-label="Buka pesan bintang kedua">✦</button>
-
-                <button class="memory-star" data-note="2" aria-label="Buka pesan bintang ketiga">✦</button>
-
-              </div>
-
-              <p id="interaction-message"></p>
-
-              <!-- Kartu pesan Planet 4 -->
-              <div class="reveal-card" id="reveal-card">
-
-                <button id="reveal-message">
-                  A Message Just for You ✦
-                </button>
-
-                <div class="reveal-content" id="reveal-content">
-                  <!-- Pesan khusus Planet 4 -->
-                </div>
-
-              </div>
-
-              <!-- Tombol pesan akhir Planet 5 -->
-              <button class="main-button final-message-button" id="read-final-message">
-                READ THE FINAL MESSAGE
-                <span>✦</span>
-              </button>
-
-              <div class="final-message-content" id="final-message-content">
-                <!-- Pesan terakhir Planet 5 -->
-              </div>
-
-            </div>
-
-          </div>
-
-        </div>
-
-
-        <!-- STAR REWARD -->
-        <div class="planet-reward" id="planet-reward">
-          <span>✦</span>
-          <p>You found a little star!</p>
-        </div>
-
-
-        <!-- CONTINUE JOURNEY -->
-        <button class="main-button continue-button" id="continue-journey">
+      <div class="journey-footer">
+        <button class="primary-btn hidden-btn" id="continueJourneyBtn" type="button">
           Continue Journey
-          <span>→</span>
         </button>
-
       </div>
-
     </section>
-
-
-
-    <!-- ==================================
-         JOURNEY COMPLETED
-         Hanya muncul setelah Planet 5.
-         Tidak ada planet atau ending tambahan.
-    =================================== -->
-
-    <section class="scene completed-scene" id="completed-scene">
-
-      <div class="completed-content">
-
-        <div class="completed-star">✦</div>
-
-        <p class="eyebrow">MISSION COMPLETED</p>
-
-        <h2>
-          JOURNEY<br>
-          <span>COMPLETED</span>
-        </h2>
-
-        <p class="completed-description">
-          Five little worlds, countless little memories.
-          Thank you for being part of this journey, Biyya.
-        </p>
-
-        <div class="completed-star-count">
-          <span>✦</span>
-          <strong id="final-star-count">5</strong>
-          <small>STARS COLLECTED</small>
-        </div>
-
-        <p class="completed-signature">
-          With a universe full of appreciation.
-        </p>
-
-      </div>
-
-    </section>
-
-
   </main>
 
+  <audio id="bgAudio" src="happiness.mp3" loop preload="auto"></audio>
 
-  <!-- JAVASCRIPT -->
   <script src="script.js"></script>
-
 </body>
 </html>
