@@ -1,387 +1,869 @@
-/* =========================================================
-   1. GALAKSI BIMA SAKTI CANVAS (PARALLAX + WARP + BINTANG JATUH)
-   ========================================================= */
-const canvas = document.getElementById("galaxy-canvas");
+
+/* =========================================
+   THE JOURNEY ACROSS THE MILKY WAY
+   SCRIPT.JS
+
+   Semua teks yang bisa lu ubah ditandai:
+   EDIT TEXT
+========================================= */
+
+
+/* =========================================
+   1. ELEMENT SELECTORS
+========================================= */
+
+const openingScene = document.getElementById("opening-scene");
+const travelScene = document.getElementById("travel-scene");
+const planetScene = document.getElementById("planet-scene");
+
+const startButton = document.getElementById("start-journey");
+const continueButton = document.getElementById("continue-journey");
+
+const music = document.getElementById("background-music");
+const musicToggle = document.getElementById("music-toggle");
+const musicIcon = document.getElementById("music-icon");
+const musicVisualizer = document.getElementById("music-visualizer");
+
+const starCount = document.getElementById("star-count");
+
+const planetTitle = document.getElementById("planet-title");
+const planetSubtitle = document.getElementById("planet-subtitle");
+const planetDescription = document.getElementById("planet-description");
+
+const alienDialogue = document.getElementById("alien-dialogue");
+
+const storyLabel = document.getElementById("story-label");
+const storyHeading = document.getElementById("story-heading");
+const storyText = document.getElementById("story-text");
+
+const planetPhotoWrapper = document.getElementById("planet-photo-wrapper");
+const planetPhoto = document.getElementById("planet-photo");
+
+const interactionArea = document.getElementById("planet-interaction");
+const interactionMessage = document.getElementById("interaction-message");
+
+const littleStars = document.getElementById("little-stars");
+const revealCard = document.getElementById("reveal-card");
+const revealButton = document.getElementById("reveal-message");
+const revealContent = document.getElementById("reveal-content");
+
+const finalMessageButton = document.getElementById("read-final-message");
+const finalMessageContent = document.getElementById("final-message-content");
+
+const planetReward = document.getElementById("planet-reward");
+
+const travelTitle = document.getElementById("travel-title");
+const travelDescription = document.getElementById("travel-description");
+const travelLoader = document.getElementById("travel-loader-bar");
+
+const planetObject = document.getElementById("planet-object");
+
+
+/* =========================================
+   2. JOURNEY DATA
+
+   EDIT TEXT:
+   Ubah judul, dialog, dan isi pesan
+   di bagian ini.
+========================================= */
+
+const planets = [
+
+  // PLANET 1
+  {
+    title: "Planet of Gratitude",
+    subtitle: "A PLACE FULL OF APPRECIATION",
+    description: "Some things deserve to be said, even if words are never enough.",
+
+    alien: "Biyya, sebelum kita pergi lebih jauh, ada sesuatu yang ingin aku tunjukkan. Coba baca ini, ya!",
+
+    label: "A LETTER FOR YOU",
+    heading: "Thank You for Being Here",
+
+    story: `
+      Ada banyak hal yang mungkin terlihat sederhana,
+      tapi ternyata punya arti yang besar.
+
+      Terima kasih sudah hadir dan menjadi bagian
+      dari banyak cerita yang pernah ada.
+
+      Terima kasih untuk waktu, perhatian,
+      percakapan, dan hal-hal kecil yang mungkin
+      tidak selalu kamu sadari.
+
+      Kehadiran seseorang tidak selalu harus
+      melakukan sesuatu yang luar biasa untuk
+      bisa berarti.
+
+      Kadang, cukup dengan menjadi dirinya sendiri,
+      seseorang sudah bisa membuat dunia terasa
+      sedikit lebih hangat.
+
+      Dan hari ini, aku cuma ingin kamu tahu
+      kalau kehadiranmu sangat berarti.
+    `,
+
+    photo: null,
+    activity: "letter"
+  },
+
+
+  // PLANET 2
+  {
+    title: "Planet of Memories",
+    subtitle: "A LITTLE PLACE CALLED MEMORY",
+    description: "Some moments are simple, but they stay with us.",
+
+    alien: "Lihat tempat ini! Ada satu kenangan yang kusimpan khusus buat kamu.",
+
+    label: "A MOMENT TO REMEMBER",
+    heading: "Little Moments, Big Memories",
+
+    story: `
+      Setiap perjalanan punya cerita.
+      Ada yang besar, ada juga yang sederhana.
+
+      Tapi justru hal-hal sederhana sering kali
+      menjadi bagian yang paling menyenangkan
+      untuk diingat kembali.
+
+      Foto ini mungkin hanya satu potongan kecil
+      dari banyak momen yang pernah ada.
+
+      Namun, setiap kenangan punya tempatnya
+      sendiri. Dan beberapa di antaranya
+      akan selalu layak untuk dikenang.
+
+      Semoga saat melihatnya lagi,
+      kamu bisa ikut tersenyum.
+    `,
+
+    photo: "images/planet2.jpg",
+    activity: "memory"
+  },
+
+
+  // PLANET 3
+  {
+    title: "Planet of Little Things",
+    subtitle: "SMALL THINGS, SPECIAL MEANINGS",
+    description: "Look closer. There are little things worth remembering.",
+
+    alien: "Di planet ini ada tiga bintang kecil. Coba sentuh semuanya, siapa tahu ada kejutan!",
+
+    label: "THREE LITTLE STARS",
+    heading: "Things I Appreciate",
+
+    story: `
+      Terkadang, hal yang paling berarti
+      bukanlah sesuatu yang besar.
+
+      Ada banyak hal kecil yang membuat
+      seseorang terasa istimewa.
+
+      Coba temukan tiga bintang di bawah ini.
+      Masing-masing punya pesan kecil untukmu.
+    `,
+
+    photo: "images/planet3.jpg",
+    activity: "stars",
+
+    notes: [
+      "Terima kasih untuk setiap perhatian kecil yang mungkin terlihat biasa, tapi punya arti tersendiri.",
+
+      "Terima kasih untuk setiap percakapan dan tawa yang membuat hari terasa lebih menyenangkan.",
+
+      "Dan terima kasih karena sudah menjadi dirimu sendiri. Itu saja sudah cukup berarti."
+    ]
+  },
+
+
+  // PLANET 4
+  {
+    title: "Planet of You",
+    subtitle: "A PLANET THAT CELEBRATES YOU",
+    description: "There is something wonderful about simply being yourself.",
+
+    alien: "Nah, sekarang planet ini khusus buat kamu. Ada satu pesan yang harus kamu buka!",
+
+    label: "A MESSAGE JUST FOR YOU",
+    heading: "Never Forget Your Own Light",
+
+    story: `
+      Biyya, semoga kamu selalu punya alasan
+      untuk tersenyum dan menikmati hari-harimu.
+
+      Jangan lupa kalau kamu juga pantas
+      mendapatkan hal-hal baik.
+
+      Semoga langkahmu ke depan dipenuhi
+      kesempatan baru, pengalaman indah,
+      dan orang-orang yang menghargaimu.
+
+      Tetaplah menjadi dirimu sendiri.
+      Tidak perlu menjadi orang lain
+      untuk bisa berarti.
+    `,
+
+    photo: "images/planet4.jpg",
+    activity: "reveal",
+
+    reveal: `
+      Untuk Biyya,
+
+      Semoga kamu selalu menemukan kebahagiaan
+      dalam hal-hal kecil.
+
+      Semoga setiap harapan baikmu menemukan
+      jalannya sendiri.
+
+      And wherever life takes you,
+      I hope you always remember
+      that you deserve good things.
+    `
+  },
+
+
+  // PLANET 5
+  {
+    title: "Planet of Forever Memories",
+    subtitle: "THE LAST PLANET OF OUR JOURNEY",
+    description: "Every little journey leaves something behind.",
+
+    alien: "Wah, kita sudah sampai di planet terakhir! Ada pesan terakhir yang sudah kusiapkan.",
+
+    label: "OUR FINAL MESSAGE",
+    heading: "Before This Journey Ends",
+
+    story: `
+      Tidak terasa kita sudah sampai di
+      perjalanan terakhir.
+
+      Dari satu planet ke planet lainnya,
+      ada banyak hal yang ingin disampaikan.
+
+      Terima kasih sudah menjadi bagian
+      dari perjalanan kecil ini.
+
+      Mungkin website ini sederhana,
+      tapi setiap bagian di dalamnya dibuat
+      dengan maksud yang baik.
+
+      Semoga ada satu atau dua hal
+      yang bisa membuatmu tersenyum
+      saat mengingat perjalanan ini.
+    `,
+
+    photo: "images/planet5.jpg",
+    activity: "final",
+
+    finalMessage: `
+      Untuk Biyya,
+
+      Terima kasih sudah hadir dan membawa
+      banyak cerita dalam perjalanan ini.
+
+      Semoga hari-harimu selalu punya
+      hal-hal baik untuk dinantikan.
+
+      Semoga apa pun yang sedang kamu usahakan
+      bisa menemukan hasil terbaiknya.
+
+      Jangan lupa menikmati proses,
+      menghargai dirimu sendiri,
+      dan tetap percaya bahwa masih banyak
+      hal indah yang menunggumu di depan.
+
+      This little journey may end here,
+      but I hope the good memories
+      stay with you for a long time.
+
+      Terima kasih untuk semuanya, Biyya. ✦
+    `
+  }
+
+];
+
+
+/* =========================================
+   3. JOURNEY VARIABLES
+========================================= */
+
+let currentPlanet = 0;
+let collectedStars = 0;
+let activityCompleted = false;
+let noteCount = 0;
+let currentTravelTimer = null;
+
+
+/* =========================================
+   4. SCENE MANAGEMENT
+========================================= */
+
+function showScene(scene) {
+
+  document.querySelectorAll(".scene").forEach(item => {
+    item.classList.remove("active");
+  });
+
+  scene.classList.add("active");
+}
+
+
+/* =========================================
+   5. OPENING DIALOGUE
+========================================= */
+
+const openingMessages = [
+  "Hellooo, Biyya! Akhirnya kamu datang juga!",
+  "Aku sudah menunggumu. Ada perjalanan kecil yang ingin aku tunjukkan.",
+  "Bagaimana kalau kita menjelajahi lima planet di galaksi ini?",
+  "Tenang, aku sudah menyiapkan pesawatnya. Siap berangkat?"
+];
+
+let openingMessageIndex = 0;
+
+const openingDialogueText = document.getElementById(
+  "opening-dialogue-text"
+);
+
+const openingDialogue = document.getElementById(
+  "opening-dialogue"
+);
+
+function nextOpeningMessage() {
+
+  if (openingMessageIndex < openingMessages.length - 1) {
+
+    openingMessageIndex++;
+
+    openingDialogueText.style.opacity = "0";
+
+    setTimeout(() => {
+
+      openingDialogueText.textContent =
+        openingMessages[openingMessageIndex];
+
+      openingDialogueText.style.opacity = "1";
+
+    }, 350);
+
+  }
+
+}
+
+openingDialogue.addEventListener("click", nextOpeningMessage);
+
+
+/* =========================================
+   6. MUSIC CONTROL
+========================================= */
+
+let musicPlaying = false;
+
+async function toggleMusic() {
+
+  if (!musicPlaying) {
+
+    try {
+
+      await music.play();
+
+      musicPlaying = true;
+      musicIcon.textContent = "Ⅱ";
+      musicVisualizer.classList.add("playing");
+
+    } catch (error) {
+
+      console.log("Musik belum bisa diputar:", error);
+
+    }
+
+  } else {
+
+    music.pause();
+
+    musicPlaying = false;
+    musicIcon.textContent = "♫";
+    musicVisualizer.classList.remove("playing");
+
+  }
+
+}
+
+musicToggle.addEventListener("click", toggleMusic);
+
+
+/* =========================================
+   7. START JOURNEY
+========================================= */
+
+startButton.addEventListener("click", async () => {
+
+  // Musik dimulai setelah interaksi pengguna
+  if (!musicPlaying) {
+    try {
+      await music.play();
+      musicPlaying = true;
+      musicIcon.textContent = "Ⅱ";
+      musicVisualizer.classList.add("playing");
+    } catch (error) {
+      console.log("Musik belum bisa diputar:", error);
+    }
+  }
+
+  startButton.disabled = true;
+
+  const alien = document.getElementById("opening-alien");
+  const ufo = document.getElementById("main-ufo");
+
+  alien.style.transition = "1s ease";
+  alien.style.opacity = "0";
+  alien.style.transform = "translateY(30px)";
+
+  ufo.classList.add("takeoff");
+
+  setTimeout(() => {
+    beginTravel(0);
+  }, 1200);
+
+});
+
+
+/* =========================================
+   8. UFO TRAVEL
+========================================= */
+
+function beginTravel(planetIndex) {
+
+  currentPlanet = planetIndex;
+
+  const isFirstPlanet = planetIndex === 0;
+
+  travelTitle.textContent = isFirstPlanet
+    ? "Taking off to the galaxy..."
+    : "Traveling to a new world...";
+
+  travelDescription.textContent = isFirstPlanet
+    ? "Our little adventure is finally beginning."
+    : "Hold on tight. The next destination is waiting.";
+
+  travelLoader.style.transition = "none";
+  travelLoader.style.width = "0%";
+
+  showScene(travelScene);
+
+  setTimeout(() => {
+    travelLoader.style.transition = "width 3s ease";
+    travelLoader.style.width = "100%";
+  }, 100);
+
+  if (currentTravelTimer) {
+    clearTimeout(currentTravelTimer);
+  }
+
+  currentTravelTimer = setTimeout(() => {
+    loadPlanet(planetIndex);
+  }, 3300);
+
+}
+
+
+/* =========================================
+   9. LOAD PLANET
+========================================= */
+
+function loadPlanet(index) {
+
+  const planet = planets[index];
+
+  if (!planet) return;
+
+  showScene(planetScene);
+
+  // Reset planet interaction
+  activityCompleted = false;
+  noteCount = 0;
+
+  continueButton.classList.remove("visible");
+  planetReward.classList.remove("visible");
+
+  littleStars.classList.remove("visible");
+  revealCard.classList.remove("visible");
+  finalMessageButton.classList.remove("visible");
+
+  revealContent.classList.remove("visible");
+  finalMessageContent.classList.remove("visible");
+
+  interactionMessage.textContent = "";
+
+  planetPhotoWrapper.classList.remove("visible");
+  planetPhoto.removeAttribute("src");
+
+  // Planet title and description
+  planetTitle.textContent = planet.title;
+  planetSubtitle.textContent = planet.subtitle;
+  planetDescription.textContent = planet.description;
+
+  // Alien dialogue
+  alienDialogue.textContent = planet.alien;
+
+  // Story content
+  storyLabel.textContent = planet.label;
+  storyHeading.textContent = planet.heading;
+  storyText.textContent = planet.story.trim();
+
+  // Photo
+  if (planet.photo) {
+
+    planetPhoto.src = planet.photo;
+
+    planetPhoto.onload = () => {
+      planetPhotoWrapper.classList.add("visible");
+    };
+
+    planetPhoto.onerror = () => {
+      planetPhotoWrapper.classList.remove("visible");
+      console.warn("Foto tidak ditemukan:", planet.photo);
+    };
+
+  }
+
+  // Planet visual
+  changePlanetAppearance(index);
+
+  // Activity
+  setupPlanetActivity(planet);
+
+  // Scroll to top
+  planetScene.scrollTop = 0;
+
+}
+
+
+/* =========================================
+   10. PLANET COLORS
+========================================= */
+
+function changePlanetAppearance(index) {
+
+  const appearances = [
+
+    {
+      color: "#a77ceb",
+      background: "radial-gradient(circle at 50% 40%, #593b86, #11132e 75%)"
+    },
+
+    {
+      color: "#f09ad5",
+      background: "radial-gradient(circle at 50% 40%, #75416f, #11132e 75%)"
+    },
+
+    {
+      color: "#b8d9ff",
+      background: "radial-gradient(circle at 50% 40%, #345c91, #11132e 75%)"
+    },
+
+    {
+      color: "#e8a9ff",
+      background: "radial-gradient(circle at 50% 40%, #704d9b, #11132e 75%)"
+    },
+
+    {
+      color: "#f6c5e9",
+      background: "radial-gradient(circle at 50% 40%, #9a548c, #11132e 75%)"
+    }
+
+  ];
+
+  const appearance = appearances[index];
+
+  planetObject.style.background = appearance.background;
+  planetObject.style.boxShadow =
+    `0 0 70px ${appearance.color}66`;
+
+}
+
+
+/* =========================================
+   11. PLANET ACTIVITIES
+========================================= */
+
+function setupPlanetActivity(planet) {
+
+  interactionArea.style.display = "block";
+
+  if (planet.activity === "letter") {
+    setupLetterActivity();
+  }
+
+  else if (planet.activity === "memory") {
+    setupMemoryActivity();
+  }
+
+  else if (planet.activity === "stars") {
+    setupStarActivity(planet);
+  }
+
+  else if (planet.activity === "reveal") {
+    setupRevealActivity();
+  }
+
+  else if (planet.activity === "final") {
+    setupFinalActivity(planet);
+  }
+
+}
+
+
+/* =========================================
+   12. PLANET 1: LETTER
+========================================= */
+
+function setupLetterActivity() {
+
+  const button = createActivityButton(
+    "OPEN MY LETTER ✦"
+  );
+
+  interactionMessage.textContent =
+    "Ada surat kecil yang menunggumu.";
+
+  button.addEventListener("click", () => {
+
+    button.remove();
+
+    interactionMessage.textContent =
+      "Terima kasih sudah membaca surat kecil ini.";
+
+    completePlanet();
+
+  });
+
+}
+
+
+/* =========================================
+   13. PLANET 2: MEMORY
+========================================= */
+
+function setupMemoryActivity() {
+
+  const button = createActivityButton(
+    "REVISIT THIS MEMORY ✦"
+  );
+
+  interactionMessage.textContent =
+    "Simpan kenangan kecil ini di perjalananmu.";
+
+  button.addEventListener("click", () => {
+
+    button.remove();
+
+    interactionMessage.textContent =
+      "Satu kenangan indah berhasil ditemukan!";
+
+    completePlanet();
+
+  });
+
+}
+
+
+/* =========================================
+   14. PLANET 3: THREE LITTLE STARS
+========================================= */
+
+function setupStarActivity(planet) {
+
+  littleStars.classList.add("visible");
+
+  const stars = document.querySelectorAll(".memory-star");
+
+  stars.forEach((star, index) => {
+
+    star.classList.remove("collected");
+    star.disabled = false;
+
+    star.onclick = () => {
+
+      if (star.classList.contains("collected")) return;
+
+      star.classList.add("collected");
+      star.disabled = true;
+
+      noteCount++;
+
+      interactionMessage.textContent =
+        planet.notes[index];
+
+      if (noteCount === 3) {
+
+        interactionMessage.textContent +=
+          " Semua pesan kecil sudah kamu temukan!";
+
+        completePlanet();
+
+      }
+
+    };
+
+  });
+
+}
+
+
+/* =========================================
+   15. PLANET 4: REVEAL MESSAGE
+========================================= */
+
+function setupRevealActivity() {
+
+  revealCard.classList.add("visible");
+
+  revealButton.textContent =
+    "A Message Just for You ✦";
+
+  revealContent.classList.remove("visible");
+
+  revealButton.onclick = () => {
+
+    revealContent.textContent =
+      planets[currentPlanet].reveal;
+
+    revealContent.classList.add("visible");
+
+    revealButton.disabled = true;
+
+    interactionMessage.textContent =
+      "Semoga pesan kecil ini bisa membuatmu tersenyum.";
+
+    completePlanet();
+
+  };
+
+}
+
+
+/* =========================================
+   16. PLANET 5: FINAL MESSAGE
+========================================= */
+
+function setupFinalActivity(planet) {
+
+  finalMessageButton.classList.add("visible");
+
+  finalMessageButton.disabled = false;
+
+  finalMessageButton.onclick = () => {
+
+    finalMessageContent.textContent =
+      planet.finalMessage;
+
+    finalMessageContent.classList.add("visible");
+
+    finalMessageButton.disabled = true;
+
+    interactionMessage.textContent =
+      "Pesan terakhir sudah terbuka. Terima kasih, Biyya.";
+
+    completePlanet();
+
+  };
+
+}
+
+
+/* =========================================
+   17. CREATE ACTIVITY BUTTON
+========================================= */
+
+function createActivityButton(label) {
+
+  const button = document.createElement("button");
+
+  button.className = "main-button";
+  button.textContent = label;
+
+  interactionArea.appendChild(button);
+
+  return button;
+
+}
+
+
+/* =========================================
+   18. COMPLETE PLANET
+========================================= */
+
+function completePlanet() {
+
+  if (activityCompleted) return;
+
+  activityCompleted = true;
+
+  // One collectible star per planet
+  collectedStars++;
+
+  starCount.textContent = collectedStars;
+
+  planetReward.classList.add("visible");
+
+  // Final planet: stay on Planet 5
+  if (currentPlanet === planets.length - 1) {
+
+    continueButton.textContent =
+      "Journey Completed ✦";
+
+    continueButton.classList.add("visible");
+
+    continueButton.onclick = () => {
+
+      continueButton.textContent =
+        "Thank You for Exploring ✦";
+
+      continueButton.disabled = true;
+
+      interactionMessage.textContent =
+        "Perjalanan lima planet kita sudah selesai. Semoga kenangan kecil ini tetap tersimpan.";
+
+    };
+
+    return;
+
+  }
+
+  // Other planets: continue after a short delay
+  setTimeout(() => {
+
+    continueButton.innerHTML =
+      'Continue Journey <span>→</span>';
+
+    continueButton.classList.add("visible");
+
+    continueButton.onclick = () => {
+
+      continueButton.classList.remove("visible");
+
+      beginTravel(currentPlanet + 1);
+
+    };
+
+  }, 900);
+
+}
+
+
+/* =========================================
+   19. STAR CANVAS BACKGROUND
+========================================= */
+
+const canvas = document.getElementById("star-canvas");
 const ctx = canvas.getContext("2d");
 
-let width = 0;
-let height = 0;
 let stars = [];
-let shootingStars = [];
-let warpSpeed = 0;
-let mouseX = 0;
-let mouseY = 0;
-let targetMouseX = 0;
-let targetMouseY = 0;
+let animationFrame;
 
 function resizeCanvas() {
-  width = canvas.width = window.innerWidth;
-  height = canvas.height = window.innerHeight;
-  createStars();
-}
 
-function createStars() {
-  const count = Math.min(260, Math.floor((width * height) / 5200));
-  stars = Array.from({ length: count }, () => ({
-    x: Math.random() * width,
-    y: Math.random() * height,
-    size: Math.random() * 1.8 + 0.35,
-    alpha: Math.random() * 0.75 + 0.25,
-    twinkleSpeed: Math.random() * 0.02 + 0.005,
-    phase: Math.random() * Math.PI * 2,
-    depth: Math.random() * 0.9 + 0.15,
-    hue: Math.random() > 0.75 ? "#bae6fd" : Math.random() > 0.5 ? "#fde68a" : "#ffffff",
-  }));
-}
-
-function spawnShootingStar() {
-  shootingStars.push({
-    x: Math.random() * width * 0.8,
-    y: Math.random() * height * 0.35,
-    len: Math.random() * 90 + 70,
-    speed: Math.random() * 9 + 8,
-    alpha: 1,
-  });
-}
-
-function renderGalaxy() {
-  mouseX += (targetMouseX - mouseX) * 0.04;
-  mouseY += (targetMouseY - mouseY) * 0.04;
-  warpSpeed *= 0.93;
-
-  // Latar gradien galaksi Bima Sakti
-  const bg = ctx.createRadialGradient(
-    width * 0.5,
-    height * 0.38,
-    0,
-    width * 0.5,
-    height * 0.5,
-    Math.max(width, height) * 0.85
-  );
-  bg.addColorStop(0, "#151936");
-  bg.addColorStop(0.45, "#090c1f");
-  bg.addColorStop(1, "#03040c");
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, width, height);
-
-  // Pita debu nebula diagonal
-  ctx.save();
-  ctx.translate(width * 0.5 + mouseX * 14, height * 0.5 + mouseY * 14);
-  ctx.rotate(-0.38);
-  const band = ctx.createLinearGradient(-width, 0, width, 0);
-  band.addColorStop(0, "rgba(88, 28, 135, 0)");
-  band.addColorStop(0.35, "rgba(56, 189, 248, 0.055)");
-  band.addColorStop(0.55, "rgba(167, 139, 250, 0.09)");
-  band.addColorStop(0.75, "rgba(251, 191, 36, 0.04)");
-  band.addColorStop(1, "rgba(88, 28, 135, 0)");
-  ctx.fillStyle = band;
-  ctx.fillRect(-width, -height * 0.22, width * 2, height * 0.44);
-  ctx.restore();
-
-  // Bintang berkelip + efek warp
-  for (const s of stars) {
-    s.phase += s.twinkleSpeed;
-    const twinkle = 0.65 + Math.sin(s.phase) * 0.35;
-    const px = s.x + mouseX * 26 * s.depth;
-    const py = s.y + mouseY * 26 * s.depth;
-
-    ctx.globalAlpha = s.alpha * twinkle;
-    ctx.fillStyle = s.hue;
-
-    if (warpSpeed > 0.4) {
-      const dx = (px - width * 0.5) * 0.03 * warpSpeed;
-      const dy = (py - height * 0.5) * 0.03 * warpSpeed;
-      ctx.strokeStyle = s.hue;
-      ctx.lineWidth = s.size * 0.9;
-      ctx.beginPath();
-      ctx.moveTo(px, py);
-      ctx.lineTo(px + dx, py + dy);
-      ctx.stroke();
-    } else {
-      ctx.beginPath();
-      ctx.arc(px, py, s.size, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-  ctx.globalAlpha = 1;
-
-  // Bintang jatuh
-  if (Math.random() < 0.004 && shootingStars.length < 2) {
-    spawnShootingStar();
-  }
-  for (let i = shootingStars.length - 1; i >= 0; i--) {
-    const st = shootingStars[i];
-    st.x += st.speed;
-    st.y += st.speed * 0.42;
-    st.alpha -= 0.015;
-
-    const grad = ctx.createLinearGradient(
-      st.x,
-      st.y,
-      st.x - st.len,
-      st.y - st.len * 0.42
-    );
-    grad.addColorStop(0, `rgba(255,255,255,${st.alpha})`);
-    grad.addColorStop(1, "rgba(255,255,255,0)");
-
-    ctx.strokeStyle = grad;
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(st.x, st.y);
-    ctx.lineTo(st.x - st.len, st.y - st.len * 0.42);
-    ctx.stroke();
-
-    if (st.alpha <= 0) shootingStars.splice(i, 1);
-  }
-
-  requestAnimationFrame(renderGalaxy);
-}
-
-window.addEventListener("resize", resizeCanvas);
-window.addEventListener("pointermove", (e) => {
-  targetMouseX = (e.clientX / width - 0.5) * 2;
-  targetMouseY = (e.clientY / height - 0.5) * 2;
-});
-
-resizeCanvas();
-renderGalaxy();
-
-/* =========================================================
-   2. SISTEM AUDIO (MP3 + FALLBACK AMBIENT WEB AUDIO API)
-   ========================================================= */
-const audioEl = document.getElementById("bg-music");
-const musicBtn = document.getElementById("music-toggle");
-const musicLabel = document.getElementById("music-label");
-
-let isPlaying = false;
-let audioCtx = null;
-let padGain = null;
-
-function hasCustomAudio() {
-  const src = audioEl.querySelector("source")?.getAttribute("src");
-  return Boolean(src && src.trim().length > 0);
-}
-
-function startAmbientPad() {
-  if (!audioCtx) {
-    const AudioContext = window.AudioContext || window.webkitAudioContext;
-    audioCtx = new AudioContext();
-    padGain = audioCtx.createGain();
-    padGain.gain.value = 0.001;
-    padGain.connect(audioCtx.destination);
-
-    // Akord lembut luar angkasa (Cmaj9)
-    [130.81, 164.81, 196.0, 246.94, 293.66].forEach((freq, idx) => {
-      const osc = audioCtx.createOscillator();
-      const oscGain = audioCtx.createGain();
-      osc.type = idx % 2 === 0 ? "sine" : "triangle";
-      osc.frequency.value = freq;
-      oscGain.gain.value = idx === 0 ? 0.16 : 0.06;
-      osc.connect(oscGain);
-      oscGain.connect(padGain);
-      osc.start();
-    });
-  }
-  if (audioCtx.state === "suspended") audioCtx.resume();
-  padGain.gain.cancelScheduledValues(audioCtx.currentTime);
-  padGain.gain.linearRampToValueAtTime(0.08, audioCtx.currentTime + 1.8);
-}
-
-function stopAmbientPad() {
-  if (padGain && audioCtx) {
-    padGain.gain.cancelScheduledValues(audioCtx.currentTime);
-    padGain.gain.linearRampToValueAtTime(0.0001, audioCtx.currentTime + 0.6);
-  }
-}
-
-async function playMusic() {
-  if (hasCustomAudio()) {
-    try {
-      await audioEl.play();
-    } catch {
-      startAmbientPad();
-    }
-  } else {
-    startAmbientPad();
-  }
-  isPlaying = true;
-  musicBtn.classList.add("playing");
-  musicLabel.textContent = "Audio On";
-}
-
-function pauseMusic() {
-  if (hasCustomAudio()) audioEl.pause();
-  stopAmbientPad();
-  isPlaying = false;
-  musicBtn.classList.remove("playing");
-  musicLabel.textContent = "Audio Off";
-}
-
-musicBtn.addEventListener("click", () => {
-  if (isPlaying) pauseMusic();
-  else playMusic();
-});
-
-/* =========================================================
-   3. TYPEWRITER SEQUENCE & NAVIGASI SCENE SINEMATIK
-   ========================================================= */
-const scenes = Array.from(document.querySelectorAll(".scene"));
-const planetNav = document.getElementById("planet-nav");
-const navDots = Array.from(document.querySelectorAll(".nav-dot"));
-const ufoFlyer = document.getElementById("ufo-flyer");
-
-let currentScene = 0;
-let activeTypeRun = 0;
-
-// Simpan teks asli sebelum animasi ketik berjalan
-scenes.forEach((scene) => {
-  scene.querySelectorAll(".type-target").forEach((el) => {
-    el.dataset.fullText = el.textContent.trim().replace(/\s+/g, " ");
-    el.textContent = "";
-  });
-});
-
-function typeText(el, text, speed, runId) {
-  return new Promise((resolve) => {
-    el.classList.add("typing-cursor");
-    el.textContent = "";
-    let index = 0;
-
-    function tick() {
-      if (runId !== activeTypeRun) {
-        el.classList.remove("typing-cursor");
-        return resolve(false);
-      }
-
-      if (index < text.length) {
-        const ch = text[index++];
-        el.textContent += ch;
-        let delay = speed;
-        if (ch === "," || ch === ";") delay += 110;
-        if (ch === "." || ch === "!" || ch === "?") delay += 220;
-        setTimeout(tick, delay);
-      } else {
-        el.classList.remove("typing-cursor");
-        resolve(true);
-      }
-    }
-
-    tick();
-  });
-}
-
-async function runSceneTyping(sceneEl) {
-  const runId = ++activeTypeRun;
-  const targets = Array.from(sceneEl.querySelectorAll(".type-target"));
-  const reveals = Array.from(sceneEl.querySelectorAll(".reveal-after-type"));
-
-  // Sembunyikan tombol / elemen interaktif sampai ketikan selesai
-  reveals.forEach((el) => el.classList.remove("is-visible"));
-  targets.forEach((el) => {
-    el.textContent = "";
-    el.classList.remove("typing-cursor");
-  });
-
-  // Tunggu sebentar agar transisi masuk scene terasa lembut
-  await new Promise((r) => setTimeout(r, 380));
-  if (runId !== activeTypeRun) return;
-
-  for (const el of targets) {
-    const speed = Number(el.dataset.speed) || 24;
-    const finished = await typeText(el, el.dataset.fullText, speed, runId);
-    if (!finished) return;
-    await new Promise((r) => setTimeout(r, 170));
-  }
-
-  // Munculkan tombol Next & elemen tambahan satu per satu
-  reveals.forEach((el, idx) => {
-    setTimeout(() => {
-      if (runId === activeTypeRun) el.classList.add("is-visible");
-    }, idx * 180);
-  });
-}
-
-function triggerUfoTransition() {
-  warpSpeed = 12;
-  ufoFlyer.classList.remove("zooming");
-  void ufoFlyer.offsetWidth;
-  ufoFlyer.classList.add("zooming");
-}
-
-function goToScene(index) {
-  if (index === currentScene || index < 0 || index >= scenes.length) return;
-
-  const prevEl = scenes[currentScene];
-  const nextEl = scenes[index];
-
-  // Update warna aksen sesuai planet
-  const accent = nextEl.dataset.planetColor || "#67e8f9";
-  document.documentElement.style.setProperty("--accent", accent);
-
-  triggerUfoTransition();
-
-  prevEl.classList.remove("active");
-  prevEl.classList.add("leaving");
-  setTimeout(() => prevEl.classList.remove("leaving"), 900);
-
-  currentScene = index;
-  nextEl.classList.add("active");
-
-  // Tampilkan indikator 5 planet mulai dari Planet 1
-  if (currentScene >= 1) {
-    planetNav.classList.remove("hidden");
-  } else {
-    planetNav.classList.add("hidden");
-  }
-
-  navDots.forEach((dot) => {
-    dot.classList.toggle("active", Number(dot.dataset.go) === currentScene);
-  });
-
-  runSceneTyping(nextEl);
-}
-
-// Event delegation untuk tombol navigasi & interaksi
-document.addEventListener("click", (e) => {
-  const actionBtn = e.target.closest("[data-action]");
-  if (actionBtn) {
-    const action = actionBtn.dataset.action;
-    if (action === "start") {
-      playMusic();
-      goToScene(1);
-    } else if (action === "next") {
-      goToScene(currentScene + 1);
-    } else if (action === "prev") {
-      goToScene(currentScene - 1);
-    } else if (action === "restart") {
-      goToScene(0);
-    }
-    return;
-  }
-
-  const dotBtn = e.target.closest("[data-go]");
-  if (dotBtn) {
-    goToScene(Number(dotBtn.dataset.go));
-    return;
-  }
-
-  // Jawaban pertanyaan interaktif di Planet 2 & 4
-  const pillBtn = e.target.closest(".pill-btn");
-  if (pillBtn) {
-    const container = pillBtn.closest(".interactive-prompt");
-    container.querySelectorAll(".pill-btn").forEach((b) => b.classList.remove("selected"));
-    pillBtn.classList.add("selected");
-    const feedback = container.querySelector(".prompt-feedback");
-    if (feedback) feedback.textContent = pillBtn.dataset.reply || "";
-    return;
-  }
-
-  // Kartu flip di Planet 3
-  const flipCard = e.target.closest(".flip-card");
-  if (flipCard) {
-    flipCard.classList.toggle("flipped");
-  }
-});
-
-// Jalankan animasi ketik pada adegan pembuka saat pertama kali dimuat
-runSceneTyping(scenes[0]);
+  canvas.width = window.innerWi
