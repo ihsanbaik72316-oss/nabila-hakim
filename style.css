@@ -68,16 +68,102 @@ body {
 }
 
 @keyframes nebulaPulse {
-  0% {
-    transform: translate(0, 0) scale(1);
-    opacity: 0.36;
-  }
-  100% {
-    transform: translate(22px, -16px) scale(1.08);
-    opacity: 0.55;
-  }
+  0% { transform: translate(0, 0) scale(1); opacity: 0.36; }
+  100% { transform: translate(22px, -16px) scale(1.08); opacity: 0.55; }
 }
 
+/* Adegan Transit: Agum naik UFO melesat ke planet */
+.transit-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  background: radial-gradient(circle at center, rgba(22, 29, 66, 0.94), rgba(8, 11, 28, 0.98));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.38s ease;
+  overflow: hidden;
+}
+
+.transit-overlay.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.warp-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.warp-lines span {
+  position: absolute;
+  height: 2px;
+  width: 110px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--ice-blue), var(--starlight-pink));
+  opacity: 0;
+}
+
+.transit-overlay.show .warp-lines span {
+  animation: warpStreak 0.72s linear infinite;
+}
+
+.warp-lines span:nth-child(1) { top: 12%; left: 100%; animation-delay: 0s; }
+.warp-lines span:nth-child(2) { top: 24%; left: 100%; animation-delay: 0.14s; width: 140px; }
+.warp-lines span:nth-child(3) { top: 36%; left: 100%; animation-delay: 0.28s; }
+.warp-lines span:nth-child(4) { top: 48%; left: 100%; animation-delay: 0.08s; width: 160px; }
+.warp-lines span:nth-child(5) { top: 60%; left: 100%; animation-delay: 0.22s; }
+.warp-lines span:nth-child(6) { top: 72%; left: 100%; animation-delay: 0.36s; width: 130px; }
+.warp-lines span:nth-child(7) { top: 84%; left: 100%; animation-delay: 0.12s; }
+.warp-lines span:nth-child(8) { top: 18%; left: 100%; animation-delay: 0.42s; }
+.warp-lines span:nth-child(9) { top: 54%; left: 100%; animation-delay: 0.32s; }
+.warp-lines span:nth-child(10) { top: 78%; left: 100%; animation-delay: 0.48s; }
+
+@keyframes warpStreak {
+  0% { transform: translateX(0); opacity: 0; }
+  20% { opacity: 0.85; }
+  80% { opacity: 0.7; }
+  100% { transform: translateX(-130vw); opacity: 0; }
+}
+
+.transit-ufo-wrap {
+  position: relative;
+  z-index: 2;
+  width: 250px;
+}
+
+.transit-ufo-svg {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0 24px rgba(167, 124, 235, 0.55));
+}
+
+.transit-overlay.show .transit-ufo-wrap {
+  animation: flyAcross 1.65s cubic-bezier(0.25, 0.85, 0.35, 1) forwards;
+}
+
+@keyframes flyAcross {
+  0% { transform: translateX(-68vw) translateY(18px) rotate(-4deg) scale(0.85); }
+  45% { transform: translateX(0) translateY(-8px) rotate(1.5deg) scale(1.05); }
+  58% { transform: translateX(10px) translateY(-4px) rotate(2deg) scale(1.05); }
+  100% { transform: translateX(72vw) translateY(-22px) rotate(5deg) scale(0.88); }
+}
+
+.transit-text {
+  position: relative;
+  z-index: 2;
+  font-size: 0.85rem;
+  color: var(--starlight-pink);
+  text-shadow: 0 0 12px rgba(240, 154, 213, 0.55);
+  letter-spacing: 0.16em;
+}
+
+/* Header */
 .top-bar {
   position: relative;
   z-index: 2;
@@ -137,14 +223,8 @@ body {
   transition: opacity 0.5s ease, transform 0.5s ease;
 }
 
-.scene.active {
-  display: block;
-}
-
-.scene.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
+.scene.active { display: block; }
+.scene.visible { opacity: 1; transform: translateY(0); }
 
 #openingScene {
   text-align: center;
@@ -154,18 +234,20 @@ body {
 .hero-title {
   font-family: "Space Grotesk", sans-serif;
   font-size: clamp(1.85rem, 5vw, 3.1rem);
-  line-height: 1.12;
+  line-height: 1.14;
   margin: 10px auto 10px;
   max-width: 680px;
   background: linear-gradient(120deg, var(--text-light), var(--ice-blue), var(--starlight-pink));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  filter: drop-shadow(0 0 18px rgba(167, 124, 235, 0.28));
 }
 
 .hero-sub {
   color: var(--text-muted);
   font-size: 1rem;
+  letter-spacing: 0.02em;
   margin-bottom: 18px;
 }
 
@@ -198,26 +280,16 @@ body {
   pointer-events: none;
 }
 
-.agum-float {
-  animation: agumBounce 2.5s ease-in-out infinite;
-}
+.agum-float { animation: agumBounce 2.5s ease-in-out infinite; }
 
 @keyframes ufoHover {
-  0%, 100% {
-    transform: translateY(0px) rotate(-1.5deg);
-  }
-  50% {
-    transform: translateY(-9px) rotate(1.5deg);
-  }
+  0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+  50% { transform: translateY(-9px) rotate(1.5deg); }
 }
 
 @keyframes agumBounce {
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-5px);
-  }
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
 }
 
 .agum-panel {
@@ -225,22 +297,56 @@ body {
   border: 1px solid rgba(167, 124, 235, 0.34);
   backdrop-filter: blur(14px);
   border-radius: 22px;
-  padding: 14px 18px;
+  padding: 15px 20px;
   text-align: left;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
 }
 
 .agum-panel p {
-  margin-top: 5px;
-  line-height: 1.55;
+  margin-top: 6px;
+  line-height: 1.65;
+  letter-spacing: 0.015em;
   color: var(--text-light);
-  font-size: 0.98rem;
+  font-size: 0.99rem;
 }
 
 #openingScene .agum-panel {
   max-width: 540px;
   margin: 0 auto 24px;
   text-align: center;
+}
+
+/* Style kata-kata muncul 1 per 1 dengan efek blur lembut */
+.fancy-copy {
+  letter-spacing: 0.015em;
+  line-height: 1.72;
+  text-shadow: 0 0 14px rgba(184, 217, 255, 0.14);
+}
+
+.word-token {
+  display: inline-block;
+  opacity: 0;
+  filter: blur(4px);
+  transform: translateY(7px) scale(0.98);
+  animation: wordDreamIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes wordDreamIn {
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Animasi muncul tombol */
+.btn-reveal {
+  animation: btnPopIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes btnPopIn {
+  0% { opacity: 0; transform: translateY(12px) scale(0.92); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .action-btn,
@@ -262,7 +368,7 @@ body {
   box-shadow: 0 10px 28px rgba(167, 124, 235, 0.35);
 }
 
-.action-btn:hover {
+.action-btn:hover:not(:disabled) {
   transform: translateY(-2px);
   box-shadow: 0 14px 34px rgba(240, 154, 213, 0.42);
 }
@@ -271,12 +377,12 @@ body {
   background: rgba(167, 124, 235, 0.2);
   color: var(--text-light);
   border: 1px solid rgba(184, 217, 255, 0.35);
-  padding: 10px 20px;
-  font-size: 0.92rem;
+  padding: 10px 22px;
+  font-size: 0.94rem;
 }
 
 .secondary-btn:hover:not(:disabled) {
-  transform: translateY(-1px);
+  transform: translateY(-2px);
   border-color: var(--starlight-pink);
 }
 
@@ -292,20 +398,18 @@ body {
   transform: translateY(-2px) scale(1.02);
 }
 
-button:disabled {
-  opacity: 0.55;
-  cursor: default;
-}
+button:disabled { opacity: 0.55; cursor: default; }
 
-.planet-top {
-  text-align: center;
-  margin-bottom: 18px;
-}
+.planet-top { text-align: center; margin-bottom: 18px; }
 
 .planet-heading {
   font-family: "Space Grotesk", sans-serif;
-  font-size: clamp(1.6rem, 4vw, 2.35rem);
+  font-size: clamp(1.65rem, 4vw, 2.4rem);
   margin-top: 6px;
+  background: linear-gradient(120deg, var(--text-light), var(--ice-blue));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .agum-row {
@@ -334,14 +438,11 @@ button:disabled {
   border: 1px solid rgba(184, 217, 255, 0.2);
   backdrop-filter: blur(14px);
   border-radius: 26px;
-  padding: 24px 20px;
+  padding: 26px 22px;
   min-height: 250px;
 }
 
-.planet-view {
-  display: none;
-  opacity: 0;
-}
+.planet-view { display: none; opacity: 0; }
 
 .planet-view.active {
   display: flex;
@@ -352,25 +453,11 @@ button:disabled {
   opacity: 1;
 }
 
-.planet-view[data-step="1"].active {
-  animation: enterHolo 0.65s ease;
-}
-
-.planet-view[data-step="2"].active {
-  animation: enterDrift 0.65s ease;
-}
-
-.planet-view[data-step="3"].active {
-  animation: enterSpark 0.65s ease;
-}
-
-.planet-view[data-step="4"].active {
-  animation: enterGlow 0.7s ease;
-}
-
-.planet-view[data-step="5"].active {
-  animation: enterFinale 0.75s ease;
-}
+.planet-view[data-step="1"].active { animation: enterHolo 0.65s ease; }
+.planet-view[data-step="2"].active { animation: enterDrift 0.65s ease; }
+.planet-view[data-step="3"].active { animation: enterSpark 0.65s ease; }
+.planet-view[data-step="4"].active { animation: enterGlow 0.7s ease; }
+.planet-view[data-step="5"].active { animation: enterFinale 0.75s ease; }
 
 @keyframes enterHolo {
   from { opacity: 0; transform: translateY(14px); }
@@ -400,7 +487,7 @@ button:disabled {
 .hologram-box {
   width: 100%;
   max-width: 560px;
-  padding: 22px 20px;
+  padding: 24px 22px;
   border-radius: 20px;
   background: linear-gradient(160deg, rgba(184, 217, 255, 0.14), rgba(167, 124, 235, 0.12));
   border: 1px solid rgba(184, 217, 255, 0.36);
@@ -408,8 +495,8 @@ button:disabled {
 }
 
 .story-text {
-  font-size: 1rem;
-  line-height: 1.65;
+  font-size: 1.02rem;
+  line-height: 1.7;
   color: var(--text-muted);
   max-width: 580px;
 }
@@ -423,9 +510,7 @@ button:disabled {
   border: 1px solid rgba(184, 217, 255, 0.22);
 }
 
-.memory-photo.compact {
-  max-width: 310px;
-}
+.memory-photo.compact { max-width: 310px; }
 
 .memory-photo img {
   width: 100%;
@@ -436,27 +521,18 @@ button:disabled {
   animation: photoFade 0.85s ease forwards;
 }
 
-@keyframes photoFade {
-  to { opacity: 1; }
-}
+@keyframes photoFade { to { opacity: 1; } }
 
 .memory-photo figcaption {
-  padding: 14px 16px;
-  font-size: 0.96rem;
-  line-height: 1.55;
+  padding: 14px 18px;
+  font-size: 0.98rem;
+  line-height: 1.6;
   color: var(--text-light);
 }
 
-.prompt-text {
-  font-size: 0.92rem;
-  color: var(--ice-blue);
-}
+.prompt-text { font-size: 0.92rem; color: var(--ice-blue); }
 
-.little-stars {
-  display: flex;
-  gap: 18px;
-  justify-content: center;
-}
+.little-stars { display: flex; gap: 18px; justify-content: center; }
 
 .star-trigger {
   width: 52px;
@@ -479,34 +555,28 @@ button:disabled {
 
 .note-box {
   max-width: 540px;
-  padding: 13px 16px;
+  padding: 14px 18px;
   border-radius: 16px;
   background: rgba(8, 11, 28, 0.48);
   border: 1px solid rgba(240, 154, 213, 0.3);
   color: var(--text-light);
-  font-size: 0.96rem;
-  line-height: 1.55;
+  font-size: 0.98rem;
+  line-height: 1.62;
   animation: enterHolo 0.4s ease;
 }
 
-.hidden-box {
-  display: none !important;
-}
+.hidden-box { display: none !important; }
 
 .next-wrap {
   margin-top: 22px;
   display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
   justify-content: center;
   min-height: 48px;
 }
 
 @media (max-width: 540px) {
-  .agum-row {
-    flex-direction: column;
-    text-align: center;
-  }
-
-  .agum-panel {
-    text-align: center;
-  }
+  .agum-row { flex-direction: column; text-align: center; }
+  .agum-panel { text-align: center; }
 }
