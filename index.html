@@ -19,6 +19,62 @@
     <div class="nebula nebula-b" id="nebulaB"></div>
   </div>
 
+  <!-- Adegan Transisi: Agum naik UFO melesat ke planet tujuan -->
+  <div class="transit-overlay" id="transitOverlay" aria-hidden="true">
+    <div class="warp-lines">
+      <span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div class="transit-ufo-wrap" id="transitUfoWrap">
+      <svg class="transit-ufo-svg" viewBox="0 0 260 155" aria-label="Agum mengemudikan UFO">
+        <defs>
+          <radialGradient id="tGlass" cx="45%" cy="28%" r="65%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.92" />
+            <stop offset="50%" stop-color="#B8D9FF" stop-opacity="0.58" />
+            <stop offset="100%" stop-color="#563B91" stop-opacity="0.65" />
+          </radialGradient>
+          <linearGradient id="tBody" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#A77CEB" />
+            <stop offset="55%" stop-color="#563B91" />
+            <stop offset="100%" stop-color="#161D42" />
+          </linearGradient>
+          <linearGradient id="tBeam" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#F09AD5" stop-opacity="0" />
+            <stop offset="100%" stop-color="#B8D9FF" stop-opacity="0.7" />
+          </linearGradient>
+        </defs>
+
+        <!-- Jejak cahaya roket UFO -->
+        <ellipse cx="48" cy="86" rx="46" ry="8" fill="url(#tBeam)" />
+
+        <!-- Agum duduk di dalam kubah kaca UFO -->
+        <g transform="translate(94, 24) scale(0.46)">
+          <line x1="80" y1="12" x2="80" y2="38" stroke="#F09AD5" stroke-width="6" stroke-linecap="round" />
+          <circle cx="80" cy="10" r="9" fill="#F09AD5" />
+          <rect x="34" y="38" width="92" height="90" rx="40" fill="#A77CEB" />
+          <rect x="44" y="48" width="72" height="70" rx="32" fill="#cbb2f5" />
+          <ellipse cx="66" cy="76" rx="9" ry="12" fill="#080B1C" />
+          <ellipse cx="98" cy="76" rx="9" ry="12" fill="#080B1C" />
+          <circle cx="70" cy="72" r="3.5" fill="#ffffff" />
+          <circle cx="102" cy="72" r="3.5" fill="#ffffff" />
+          <ellipse cx="55" cy="91" rx="6.5" ry="3.5" fill="#F09AD5" opacity="0.8" />
+          <ellipse cx="109" cy="91" rx="6.5" ry="3.5" fill="#F09AD5" opacity="0.8" />
+          <path d="M 70 97 Q 82 108 94 97" stroke="#080B1C" stroke-width="4.2" fill="none" stroke-linecap="round" />
+        </g>
+
+        <!-- Kubah Kaca & Badan UFO -->
+        <path d="M 80 72 C 84 20, 176 20, 180 72 Z" fill="url(#tGlass)" stroke="#B8D9FF" stroke-width="2.5" />
+        <ellipse cx="130" cy="78" rx="92" ry="22" fill="url(#tBody)" stroke="#F09AD5" stroke-width="2" />
+        <ellipse cx="130" cy="83" rx="64" ry="10" fill="#161D42" opacity="0.72" />
+        <circle cx="78" cy="80" r="5" fill="#F09AD5" />
+        <circle cx="112" cy="86" r="5" fill="#B8D9FF" />
+        <circle cx="148" cy="86" r="5" fill="#F09AD5" />
+        <circle cx="182" cy="80" r="5" fill="#B8D9FF" />
+      </svg>
+    </div>
+    <p class="orbit-tag transit-text" id="transitText">Flying to Planet 1...</p>
+  </div>
+
   <header class="top-bar">
     <span class="orbit-tag" id="sceneTag">OPENING SCENE</span>
     <div class="audio-controls">
@@ -77,12 +133,10 @@
 
       <div class="agum-panel">
         <span class="orbit-tag">AGUM</span>
-        <p id="openingLine">
-          Halo! Aku Agum, pemandu perjalananmu. Tekan Start Journey biar UFO kita mulai meluncur ke galaksi!
-        </p>
+        <p class="fancy-copy" id="openingLine"></p>
       </div>
 
-      <button class="action-btn" id="startJourneyBtn" type="button">Start Journey</button>
+      <button class="action-btn btn-reveal" id="startJourneyBtn" type="button">Start Journey</button>
     </section>
 
     <!-- Guided Planet Scene -->
@@ -96,29 +150,29 @@
         <div class="agum-dock" id="agumDock"></div>
         <div class="agum-panel">
           <span class="orbit-tag">AGUM</span>
-          <p id="agumSpeech"></p>
+          <p class="fancy-copy" id="agumSpeech"></p>
         </div>
       </div>
 
       <div class="planet-card" id="planetCard">
-        <!-- Planet 1: Planet of Gratitude (Hologram / Surat Tanpa Foto) -->
+        <!-- Planet 1: Planet of Gratitude -->
         <div class="planet-view" data-step="1">
           <div class="hologram-box">
             <span class="orbit-tag">GRADITUDE HOLOGRAM</span>
-            <p class="story-text" id="p1Message"></p>
+            <p class="story-text fancy-copy" id="p1Message"></p>
           </div>
-          <button class="secondary-btn" id="p1ActionBtn" type="button">Reveal Gratitude</button>
+          <button class="secondary-btn btn-reveal" id="p1ActionBtn" type="button">Reveal Gratitude</button>
         </div>
 
-        <!-- Planet 2: Planet of Memories (Foto Berdua di Samping Mobil) -->
+        <!-- Planet 2: Planet of Memories -->
         <div class="planet-view" data-step="2">
           <figure class="memory-photo">
             <img src="images/planet2.jpg" alt="Foto berdua di samping mobil" />
-            <figcaption class="story-text" id="p2Caption"></figcaption>
+            <figcaption class="story-text fancy-copy" id="p2Caption"></figcaption>
           </figure>
         </div>
 
-        <!-- Planet 3: Planet of Little Things (Foto Mata Tertutup + 3 Bintang) -->
+        <!-- Planet 3: Planet of Little Things -->
         <div class="planet-view" data-step="3">
           <figure class="memory-photo compact">
             <img src="images/planet3.jpg" alt="Foto berdua dengan mata tertutup" />
@@ -129,33 +183,36 @@
             <button class="star-trigger" type="button" data-star="1" aria-label="Bintang kecil 2">✦</button>
             <button class="star-trigger" type="button" data-star="2" aria-label="Bintang kecil 3">✦</button>
           </div>
-          <div class="note-box" id="p3StarNote">Belum ada bintang yang disentuh.</div>
+          <div class="note-box fancy-copy" id="p3StarNote">Belum ada bintang yang disentuh.</div>
         </div>
 
-        <!-- Planet 4: Planet of You (Foto Close-up Biyya + Kartu Kecil) -->
+        <!-- Planet 4: Planet of You -->
         <div class="planet-view" data-step="4">
           <figure class="memory-photo compact">
             <img src="images/planet4.jpg" alt="Foto close-up Biyya" />
           </figure>
-          <p class="story-text" id="p4IntroText"></p>
-          <button class="secondary-btn" id="p4CardBtn" type="button">Open Little Card</button>
-          <div class="note-box hidden-box" id="p4CardNote"></div>
+          <p class="story-text fancy-copy" id="p4IntroText"></p>
+          <button class="secondary-btn btn-reveal" id="p4CardBtn" type="button">Open Little Card</button>
+          <div class="note-box fancy-copy hidden-box" id="p4CardNote"></div>
         </div>
 
-        <!-- Planet 5: Planet of Forever Memories (Foto Filter Lucu + Bintang Terakhir) -->
+        <!-- Planet 5: Planet of Forever Memories -->
         <div class="planet-view" data-step="5">
           <figure class="memory-photo compact">
             <img src="images/planet5.jpg" alt="Foto berdua dengan filter lucu" />
           </figure>
-          <p class="story-text" id="p5SummaryText"></p>
-          <button class="finale-star-btn" id="p5FinaleBtn" type="button">★ Touch Last Star</button>
-          <div class="note-box hidden-box" id="p5ClosingText"></div>
+          <p class="story-text fancy-copy" id="p5SummaryText"></p>
+          <button class="finale-star-btn btn-reveal" id="p5FinaleBtn" type="button">★ Touch Last Star</button>
+          <div class="note-box fancy-copy hidden-box" id="p5ClosingText"></div>
         </div>
       </div>
 
       <div class="next-wrap">
         <button class="action-btn hidden-box" id="continueJourneyBtn" type="button">
           Continue Journey
+        </button>
+        <button class="secondary-btn hidden-box" id="backToStartBtn" type="button">
+          Kembali ke Awal
         </button>
       </div>
     </section>
