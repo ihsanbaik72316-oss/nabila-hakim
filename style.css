@@ -253,43 +253,62 @@ body {
 
 .craft-bay {
   position: relative;
-  width: 250px;
-  height: 175px;
+  width: 280px;
+  height: 195px;
   margin: 0 auto 18px;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
 }
 
 .ufo-craft {
-  width: 230px;
+  width: 225px;
   height: auto;
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
   animation: ufoHover 3.5s ease-in-out infinite;
   transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s ease;
 }
 
 .ufo-craft.launching {
-  transform: translate(135px, -115px) scale(0.74);
+  animation: none;
+  transform: translate(110px, -115px) scale(0.74);
   opacity: 0.15;
 }
 
 .agum-char {
   position: absolute;
-  width: 82px;
-  height: 82px;
-  top: 6px;
+  width: 92px;
+  height: 110px;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-115px);
   pointer-events: none;
+  z-index: 3;
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
 }
 
-.agum-float { animation: agumBounce 2.5s ease-in-out infinite; }
+.agum-float {
+  animation: agumBounce 2.6s ease-in-out infinite;
+}
+
+/* Animasi Agum masuk ke dalam kubah UFO */
+.agum-char.entering-ufo {
+  animation: none;
+  transform: translate(-50%, -44px) scale(0.32);
+  opacity: 0;
+}
 
 @keyframes ufoHover {
-  0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
-  50% { transform: translateY(-9px) rotate(1.5deg); }
+  0%, 100% { transform: translateX(-50%) translateY(0px) rotate(-1.5deg); }
+  50% { transform: translateX(-50%) translateY(-9px) rotate(1.5deg); }
 }
 
 @keyframes agumBounce {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-5px); }
+  0%, 100% { transform: translateX(-115px) translateY(0px); }
+  50% { transform: translateX(-115px) translateY(-6px); }
 }
 
 .agum-panel {
@@ -300,6 +319,7 @@ body {
   padding: 15px 20px;
   text-align: left;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  min-height: 76px;
 }
 
 .agum-panel p {
@@ -316,11 +336,26 @@ body {
   text-align: center;
 }
 
-/* Style kata-kata muncul 1 per 1 dengan efek blur lembut */
+/* Variasi animasi teks: kursor ketikan & muncul kata demi kata */
 .fancy-copy {
   letter-spacing: 0.015em;
   line-height: 1.72;
   text-shadow: 0 0 14px rgba(184, 217, 255, 0.14);
+}
+
+.typewriter-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 3px;
+  vertical-align: -2px;
+  background: var(--starlight-pink);
+  animation: blinkCursor 0.7s step-end infinite;
+}
+
+@keyframes blinkCursor {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
 }
 
 .word-token {
@@ -328,7 +363,7 @@ body {
   opacity: 0;
   filter: blur(4px);
   transform: translateY(7px) scale(0.98);
-  animation: wordDreamIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: wordDreamIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes wordDreamIn {
@@ -421,16 +456,23 @@ button:disabled { opacity: 0.55; cursor: default; }
 
 .agum-dock {
   flex: 0 0 auto;
-  width: 78px;
-  height: 78px;
+  width: 82px;
+  height: 98px;
   display: grid;
   place-items: center;
 }
 
 .agum-dock .agum-char {
   position: static;
-  width: 74px;
-  height: 74px;
+  width: 80px;
+  height: 96px;
+  transform: none;
+  animation: dockBob 2.8s ease-in-out infinite;
+}
+
+@keyframes dockBob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
 }
 
 .planet-card {
@@ -579,4 +621,9 @@ button:disabled { opacity: 0.55; cursor: default; }
 @media (max-width: 540px) {
   .agum-row { flex-direction: column; text-align: center; }
   .agum-panel { text-align: center; }
+  .agum-char { transform: translateX(-95px); }
+  @keyframes agumBounce {
+    0%, 100% { transform: translateX(-95px) translateY(0px); }
+    50% { transform: translateX(-95px) translateY(-6px); }
+  }
 }
