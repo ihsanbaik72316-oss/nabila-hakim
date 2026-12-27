@@ -5,17 +5,14 @@ const PLANET_DATA = [
     intro: "UFO kita mendarat di Planet of Gratitude! Agum mau nyampein rasa terima kasih buat hal-hal berharga yang udah kamu kasih.",
     afterAction: "Surat holografiknya sudah terbuka. Siap lanjut ke planet berikutnya bareng Agum?",
     gratitudeMessage:
-      "Terima kasih atas kehadiran, waktu, perhatian, dan hal-hal sederhana yang selalu punya arti besar di sepanjang perjalanan ini.",
-    autoContinue: false
+      "Terima kasih atas kehadiran, waktu, perhatian, dan hal-hal sederhana yang selalu punya arti besar di sepanjang perjalanan ini."
   },
   {
     step: 2,
     title: "Planet of Memories",
     intro: "Sekarang kita di Planet of Memories. Agum nemuin foto kalian berdua di samping mobil yang penuh cerita.",
-    afterAction: "",
     memoryText:
-      "Momen santai di samping mobil yang sederhana, tapi selalu hangat setiap kali diingat kembali.",
-    autoContinue: true
+      "Momen santai di samping mobil yang sederhana, tapi selalu hangat setiap kali diingat kembali."
   },
   {
     step: 3,
@@ -26,8 +23,7 @@ const PLANET_DATA = [
       "Obrolan ringan dan hal kecil yang kelihatannya biasa sering kali paling bikin kangen.",
       "Momen-momen kecil yang terlewat sekilas justru menyimpan banyak kesan.",
       "Hal sederhana bareng kamu selalu bikin perjalanan ini terasa lebih hidup."
-    ],
-    autoContinue: false
+    ]
   },
   {
     step: 4,
@@ -37,8 +33,7 @@ const PLANET_DATA = [
     biyyaText:
       "Biyya punya warna tersendiri yang bikin banyak hal terasa lebih bermakna. Terima kasih sudah jadi diri kamu sendiri.",
     biyyaCardText:
-      "Pesan kecil dari Agum: semoga Biyya selalu dikelilingi hal-hal baik, langkah yang ringan, dan rasa tenang.",
-    autoContinue: false
+      "Pesan kecil dari Agum: semoga Biyya selalu dikelilingi hal-hal baik, langkah yang ringan, dan rasa tenang."
   },
   {
     step: 5,
@@ -48,8 +43,7 @@ const PLANET_DATA = [
     summaryText:
       "Dari rasa terima kasih, kenangan, hal-hal kecil, sampai apresiasi untuk Biyya—semuanya jadi bagian dari perjalanan ini.",
     closingText:
-      "Semoga segala harapan baik, tawa, dan kenangan indah selalu menyertai Biyya. Sampai jumpa di cerita-cerita baik berikutnya!",
-    autoContinue: false
+      "Semoga segala harapan baik, tawa, dan kenangan indah selalu menyertai Biyya. Sampai jumpa di cerita-cerita baik berikutnya!"
   }
 ];
 
@@ -80,10 +74,54 @@ let busy = false;
 const openedStars = new Set();
 let audioCtx = null;
 
-function revealWords(element, text, intervalMs = 58) {
+// Simpan timer aktif agar teks lama tidak tumpang tindih
+const activeTimers = new WeakMap();
+
+function clearElementTimer(el) {
+  const prev = activeTimers.get(el);
+  if (prev) {
+    clearTimeout(prev);
+    activeTimers.delete(el);
+  }
+}
+
+/* Efek Ketikan (huruf demi huruf + kursor berkedip) */
+function typeText(element, text, charSpeedMs = 46, onDone = null) {
   if (!element) return;
+  clearElementTimer(element);
+  element.textContent = "";
+
+  const textNode = document.createTextNode("");
+  const cursor = document.createElement("span");
+  cursor.className = "typewriter-cursor";
+  element.appendChild(textNode);
+  element.appendChild(cursor);
+
+  let idx = 0;
+  function step() {
+    if (idx < text.length) {
+      textNode.textContent += text.charAt(idx);
+      const ch = text.charAt(idx);
+      idx += 1;
+      const pause = ch === "." || ch === "!" || ch === "?" ? 260 : ch === "," ? 150 : charSpeedMs;
+      const id = setTimeout(step, pause);
+      activeTimers.set(element, id);
+    } else {
+      cursor.remove();
+      activeTimers.delete(element);
+      if (typeof onDone === "function") onDone();
+    }
+  }
+  step();
+}
+
+/* Efek Kata demi Kata (lebih lambat + blur lembut) */
+function revealWordsSlow(element, text, intervalMs = 175, onDone = null) {
+  if (!element) return;
+  clearElementTimer(element);
   element.textContent = "";
   const words = text.trim().split(/\s+/).filter(Boolean);
+
   words.forEach((word, i) => {
     const span = document.createElement("span");
     span.className = "word-token";
@@ -94,6 +132,15 @@ function revealWords(element, text, intervalMs = 58) {
       element.appendChild(document.createTextNode(" "));
     }
   });
+
+  if (typeof onDone === "function") {
+    const totalMs = Math.max(0, (words.length - 1) * intervalMs) + 520;
+    const id = setTimeout(() => {
+      activeTimers.delete(element);
+      onDone();
+    }, totalMs);
+    activeTimers.set(element, id);
+  }
 }
 
 function showAnimatedButton(btn) {
@@ -156,12 +203,15 @@ sfxToggleBtn.addEventListener("click", () => {
 });
 
 function moveAgumToDock() {
+  agumChar.classList.remove("entering-ufo", "agum-float");
   if (agumChar.parentElement !== agumDock) {
     agumDock.appendChild(agumChar);
   }
 }
 
 function moveAgumToBay() {
+  agumChar.classList.remove("entering-ufo");
+  agumChar.classList.add("agum-float");
   if (agumChar.parentElement !== openingBay) {
     openingBay.appendChild(agumChar);
   }
@@ -182,7 +232,7 @@ function playUfoTransit(label, onArrive) {
   setTimeout(() => {
     transitOverlay.classList.remove("show");
     busy = false;
-  }, 1680);
+  }, 1700);
 }
 
 function loadPlanet(index) {
@@ -193,9 +243,11 @@ function loadPlanet(index) {
   sceneTag.textContent = `PLANET ${data.step} OF 5`;
   planetCounterTag.textContent = `PLANET ${data.step} OF 5`;
   planetHeading.textContent = data.title;
-  revealWords(agumSpeech, data.intro, 52);
   hideButton(continueJourneyBtn);
   hideButton(backToStartBtn);
+
+  // Dialog Agum selalu pakai efek ketikan pelan
+  typeText(agumSpeech, data.intro, 44);
 
   document.querySelectorAll(".planet-view").forEach((view) => {
     view.classList.remove("active");
@@ -205,23 +257,31 @@ function loadPlanet(index) {
   });
 
   if (data.step === 1) {
-    document.getElementById("p1Message").textContent = "";
+    const p1Msg = document.getElementById("p1Message");
+    clearElementTimer(p1Msg);
+    p1Msg.textContent = "";
     document.getElementById("p1ActionBtn").disabled = false;
   } else if (data.step === 2) {
-    revealWords(document.getElementById("p2Caption"), data.memoryText, 58);
-    showAnimatedButton(continueJourneyBtn);
+    // Planet 2: tombol Next baru muncul setelah kata-kata selesai muncul semua
+    revealWordsSlow(document.getElementById("p2Caption"), data.memoryText, 190, () => {
+      showAnimatedButton(continueJourneyBtn);
+    });
   } else if (data.step === 3) {
-    document.getElementById("p3StarNote").textContent = "Belum ada bintang yang disentuh.";
+    const p3Note = document.getElementById("p3StarNote");
+    clearElementTimer(p3Note);
+    p3Note.textContent = "Belum ada bintang yang disentuh.";
     document.querySelectorAll(".star-trigger").forEach((btn) => btn.classList.remove("active-star"));
   } else if (data.step === 4) {
-    revealWords(document.getElementById("p4IntroText"), data.biyyaText, 56);
+    revealWordsSlow(document.getElementById("p4IntroText"), data.biyyaText, 175);
     const cardNote = document.getElementById("p4CardNote");
+    clearElementTimer(cardNote);
     cardNote.textContent = "";
     cardNote.classList.add("hidden-box");
     document.getElementById("p4CardBtn").disabled = false;
   } else if (data.step === 5) {
-    revealWords(document.getElementById("p5SummaryText"), data.summaryText, 56);
+    revealWordsSlow(document.getElementById("p5SummaryText"), data.summaryText, 175);
     const closingBox = document.getElementById("p5ClosingText");
+    clearElementTimer(closingBox);
     closingBox.textContent = "";
     closingBox.classList.add("hidden-box");
     document.getElementById("p5FinaleBtn").disabled = false;
@@ -249,79 +309,109 @@ function backToOpening() {
     journeyScene.classList.remove("active");
     hideButton(continueJourneyBtn);
     hideButton(backToStartBtn);
+    hideButton(startJourneyBtn);
     moveAgumToBay();
     ufoCraft.classList.remove("launching");
     sceneTag.textContent = "OPENING SCENE";
     openingScene.classList.add("active");
     openingScene.classList.add("visible");
     window.scrollTo({ top: 0, behavior: "smooth" });
-    revealWords(
+    typeText(
       openingLine,
-      "Halo! Aku Agum, pemandu perjalananmu. Tekan Start Journey biar UFO kita mulai meluncur ke galaksi!",
-      52
+      "Halo! Aku Agum, pemandu perjalananmu. Tekan Start Journey biar aku masuk UFO dan mulai meluncur ke galaksi!",
+      42,
+      () => showAnimatedButton(startJourneyBtn)
     );
   });
 }
 
+// Klik Start Journey: Agum masuk UFO dulu -> baru UFO terbang -> masuk adegan transit
 startJourneyBtn.addEventListener("click", async () => {
   if (busy) return;
   busy = true;
   await ensureMusicPlaying();
-  playSfx(587.33, 0.2);
+  playSfx(520, 0.16);
+  startJourneyBtn.disabled = true;
 
-  ufoCraft.classList.add("launching");
-  openingScene.classList.remove("visible");
+  // Tahap 1: Agum masuk ke dalam kubah UFO
+  agumChar.classList.add("entering-ufo");
 
-  playUfoTransit("Agum meluncur ke Planet of Gratitude...", () => {
-    openingScene.classList.remove("active");
-    journeyScene.classList.add("active");
-    moveAgumToDock();
-    loadPlanet(0);
-    journeyScene.classList.add("visible");
+  // Tahap 2: Setelah Agum di dalam, UFO lepas landas
+  setTimeout(() => {
+    playSfx(620, 0.22);
+    ufoCraft.classList.add("launching");
+    openingScene.classList.remove("visible");
+  }, 760);
+
+  // Tahap 3: Masuk adegan transit terbang melewati bintang
+  setTimeout(() => {
+    playUfoTransit("Agum meluncur ke Planet of Gratitude...", () => {
+      openingScene.classList.remove("active");
+      journeyScene.classList.add("active");
+      moveAgumToDock();
+      startJourneyBtn.disabled = false;
+      loadPlanet(0);
+      journeyScene.classList.add("visible");
+    });
+  }, 1350);
+});
+
+// Planet 1: tombol Next menunggu pesan holografik selesai muncul kata demi kata
+document.getElementById("p1ActionBtn").addEventListener("click", (e) => {
+  playSfx(659.25, 0.15);
+  e.currentTarget.disabled = true;
+  typeText(agumSpeech, PLANET_DATA[0].afterAction, 40);
+  revealWordsSlow(document.getElementById("p1Message"), PLANET_DATA[0].gratitudeMessage, 185, () => {
+    showAnimatedButton(continueJourneyBtn);
   });
 });
 
-document.getElementById("p1ActionBtn").addEventListener("click", (e) => {
-  playSfx(659.25, 0.15);
-  revealWords(document.getElementById("p1Message"), PLANET_DATA[0].gratitudeMessage, 58);
-  e.currentTarget.disabled = true;
-  revealWords(agumSpeech, PLANET_DATA[0].afterAction, 50);
-  showAnimatedButton(continueJourneyBtn);
-});
-
+// Planet 3: 3 bintang interaktif, tombol Next menunggu pesan bintang ke-3 selesai
 document.querySelectorAll(".star-trigger").forEach((btn) => {
   btn.addEventListener("click", () => {
     const idx = Number(btn.dataset.star);
     playSfx(523.25 + idx * 95, 0.14);
     btn.classList.add("active-star");
     openedStars.add(idx);
-    revealWords(document.getElementById("p3StarNote"), PLANET_DATA[2].starMessages[idx], 55);
 
-    if (openedStars.size === PLANET_DATA[2].starMessages.length) {
-      revealWords(agumSpeech, PLANET_DATA[2].afterAction, 50);
-      showAnimatedButton(continueJourneyBtn);
-    }
+    const allOpened = openedStars.size === PLANET_DATA[2].starMessages.length;
+    revealWordsSlow(
+      document.getElementById("p3StarNote"),
+      PLANET_DATA[2].starMessages[idx],
+      175,
+      () => {
+        if (allOpened) {
+          typeText(agumSpeech, PLANET_DATA[2].afterAction, 42, () => {
+            showAnimatedButton(continueJourneyBtn);
+          });
+        }
+      }
+    );
   });
 });
 
+// Planet 4: tombol Next menunggu kartu kecil selesai diketik/muncul
 document.getElementById("p4CardBtn").addEventListener("click", (e) => {
   playSfx(587.33, 0.16);
   const cardNote = document.getElementById("p4CardNote");
   cardNote.classList.remove("hidden-box");
-  revealWords(cardNote, PLANET_DATA[3].biyyaCardText, 55);
   e.currentTarget.disabled = true;
-  revealWords(agumSpeech, PLANET_DATA[3].afterAction, 50);
-  showAnimatedButton(continueJourneyBtn);
+  typeText(agumSpeech, PLANET_DATA[3].afterAction, 42);
+  typeText(cardNote, PLANET_DATA[3].biyyaCardText, 48, () => {
+    showAnimatedButton(continueJourneyBtn);
+  });
 });
 
+// Planet 5: tombol Kembali ke Awal menunggu pesan penutup selesai
 document.getElementById("p5FinaleBtn").addEventListener("click", (e) => {
   playSfx(783.99, 0.25);
   const closingBox = document.getElementById("p5ClosingText");
   closingBox.classList.remove("hidden-box");
-  revealWords(closingBox, PLANET_DATA[4].closingText, 58);
   e.currentTarget.disabled = true;
-  revealWords(agumSpeech, PLANET_DATA[4].afterAction, 50);
-  showAnimatedButton(backToStartBtn);
+  typeText(agumSpeech, PLANET_DATA[4].afterAction, 42);
+  revealWordsSlow(closingBox, PLANET_DATA[4].closingText, 190, () => {
+    showAnimatedButton(backToStartBtn);
+  });
 });
 
 continueJourneyBtn.addEventListener("click", () => {
@@ -382,8 +472,10 @@ window.addEventListener("resize", buildStars);
 buildStars();
 renderStars();
 
-revealWords(
+// Mulai dengan ketikan pelan di Opening Scene; tombol Start Journey muncul setelah teks selesai
+typeText(
   openingLine,
-  "Halo! Aku Agum, pemandu perjalananmu. Tekan Start Journey biar UFO kita mulai meluncur ke galaksi!",
-  52
+  "Halo! Aku Agum, pemandu perjalananmu. Tekan Start Journey biar aku masuk UFO dan mulai meluncur ke galaksi!",
+  42,
+  () => showAnimatedButton(startJourneyBtn)
 );
