@@ -55,15 +55,20 @@ const PLANET_DATA = [
 
 const openingScene = document.getElementById("openingScene");
 const journeyScene = document.getElementById("journeyScene");
+const transitOverlay = document.getElementById("transitOverlay");
+const transitText = document.getElementById("transitText");
 const sceneTag = document.getElementById("sceneTag");
 const startJourneyBtn = document.getElementById("startJourneyBtn");
 const ufoCraft = document.getElementById("ufoCraft");
 const agumChar = document.getElementById("agumChar");
+const openingBay = document.getElementById("openingBay");
 const agumDock = document.getElementById("agumDock");
+const openingLine = document.getElementById("openingLine");
 const agumSpeech = document.getElementById("agumSpeech");
 const planetCounterTag = document.getElementById("planetCounterTag");
 const planetHeading = document.getElementById("planetHeading");
 const continueJourneyBtn = document.getElementById("continueJourneyBtn");
+const backToStartBtn = document.getElementById("backToStartBtn");
 
 const bgMusic = document.getElementById("bgMusic");
 const musicToggleBtn = document.getElementById("musicToggleBtn");
@@ -74,6 +79,34 @@ let sfxOn = true;
 let busy = false;
 const openedStars = new Set();
 let audioCtx = null;
+
+function revealWords(element, text, intervalMs = 58) {
+  if (!element) return;
+  element.textContent = "";
+  const words = text.trim().split(/\s+/).filter(Boolean);
+  words.forEach((word, i) => {
+    const span = document.createElement("span");
+    span.className = "word-token";
+    span.style.animationDelay = `${i * intervalMs}ms`;
+    span.textContent = word;
+    element.appendChild(span);
+    if (i < words.length - 1) {
+      element.appendChild(document.createTextNode(" "));
+    }
+  });
+}
+
+function showAnimatedButton(btn) {
+  btn.classList.remove("hidden-box");
+  btn.classList.remove("btn-reveal");
+  void btn.offsetWidth;
+  btn.classList.add("btn-reveal");
+}
+
+function hideButton(btn) {
+  btn.classList.add("hidden-box");
+  btn.classList.remove("btn-reveal");
+}
 
 function playSfx(freq = 540, length = 0.14) {
   if (!sfxOn) return;
@@ -128,12 +161,28 @@ function moveAgumToDock() {
   }
 }
 
-function showContinue() {
-  if (activePlanet < PLANET_DATA.length - 1) {
-    continueJourneyBtn.classList.remove("hidden-box");
-  } else {
-    continueJourneyBtn.classList.add("hidden-box");
+function moveAgumToBay() {
+  if (agumChar.parentElement !== openingBay) {
+    openingBay.appendChild(agumChar);
   }
+}
+
+/* Adegan Agum naik UFO terbang menuju planet */
+function playUfoTransit(label, onArrive) {
+  transitText.textContent = label;
+  transitOverlay.classList.remove("show");
+  void transitOverlay.offsetWidth;
+  transitOverlay.classList.add("show");
+  playSfx(330, 0.25);
+
+  setTimeout(() => {
+    onArrive();
+  }, 950);
+
+  setTimeout(() => {
+    transitOverlay.classList.remove("show");
+    busy = false;
+  }, 1680);
 }
 
 function loadPlanet(index) {
@@ -144,8 +193,9 @@ function loadPlanet(index) {
   sceneTag.textContent = `PLANET ${data.step} OF 5`;
   planetCounterTag.textContent = `PLANET ${data.step} OF 5`;
   planetHeading.textContent = data.title;
-  agumSpeech.textContent = data.intro;
-  continueJourneyBtn.classList.add("hidden-box");
+  revealWords(agumSpeech, data.intro, 52);
+  hideButton(continueJourneyBtn);
+  hideButton(backToStartBtn);
 
   document.querySelectorAll(".planet-view").forEach((view) => {
     view.classList.remove("active");
@@ -158,19 +208,19 @@ function loadPlanet(index) {
     document.getElementById("p1Message").textContent = "";
     document.getElementById("p1ActionBtn").disabled = false;
   } else if (data.step === 2) {
-    document.getElementById("p2Caption").textContent = data.memoryText;
-    showContinue();
+    revealWords(document.getElementById("p2Caption"), data.memoryText, 58);
+    showAnimatedButton(continueJourneyBtn);
   } else if (data.step === 3) {
     document.getElementById("p3StarNote").textContent = "Belum ada bintang yang disentuh.";
     document.querySelectorAll(".star-trigger").forEach((btn) => btn.classList.remove("active-star"));
   } else if (data.step === 4) {
-    document.getElementById("p4IntroText").textContent = data.biyyaText;
+    revealWords(document.getElementById("p4IntroText"), data.biyyaText, 56);
     const cardNote = document.getElementById("p4CardNote");
     cardNote.textContent = "";
     cardNote.classList.add("hidden-box");
     document.getElementById("p4CardBtn").disabled = false;
   } else if (data.step === 5) {
-    document.getElementById("p5SummaryText").textContent = data.summaryText;
+    revealWords(document.getElementById("p5SummaryText"), data.summaryText, 56);
     const closingBox = document.getElementById("p5ClosingText");
     closingBox.textContent = "";
     closingBox.classList.add("hidden-box");
@@ -181,14 +231,36 @@ function loadPlanet(index) {
 function goToPlanet(nextIndex) {
   if (busy) return;
   busy = true;
-  playSfx(440, 0.18);
-
+  const target = PLANET_DATA[nextIndex];
   journeyScene.classList.remove("visible");
-  setTimeout(() => {
+
+  playUfoTransit(`Agum terbang ke ${target.title}...`, () => {
     loadPlanet(nextIndex);
     journeyScene.classList.add("visible");
-    busy = false;
-  }, 420);
+  });
+}
+
+function backToOpening() {
+  if (busy) return;
+  busy = true;
+  journeyScene.classList.remove("visible");
+
+  playUfoTransit("Agum kembali ke titik awal...", () => {
+    journeyScene.classList.remove("active");
+    hideButton(continueJourneyBtn);
+    hideButton(backToStartBtn);
+    moveAgumToBay();
+    ufoCraft.classList.remove("launching");
+    sceneTag.textContent = "OPENING SCENE";
+    openingScene.classList.add("active");
+    openingScene.classList.add("visible");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    revealWords(
+      openingLine,
+      "Halo! Aku Agum, pemandu perjalananmu. Tekan Start Journey biar UFO kita mulai meluncur ke galaksi!",
+      52
+    );
+  });
 }
 
 startJourneyBtn.addEventListener("click", async () => {
@@ -200,25 +272,21 @@ startJourneyBtn.addEventListener("click", async () => {
   ufoCraft.classList.add("launching");
   openingScene.classList.remove("visible");
 
-  setTimeout(() => {
+  playUfoTransit("Agum meluncur ke Planet of Gratitude...", () => {
     openingScene.classList.remove("active");
     journeyScene.classList.add("active");
     moveAgumToDock();
     loadPlanet(0);
-
-    requestAnimationFrame(() => {
-      journeyScene.classList.add("visible");
-      busy = false;
-    });
-  }, 620);
+    journeyScene.classList.add("visible");
+  });
 });
 
 document.getElementById("p1ActionBtn").addEventListener("click", (e) => {
   playSfx(659.25, 0.15);
-  document.getElementById("p1Message").textContent = PLANET_DATA[0].gratitudeMessage;
+  revealWords(document.getElementById("p1Message"), PLANET_DATA[0].gratitudeMessage, 58);
   e.currentTarget.disabled = true;
-  agumSpeech.textContent = PLANET_DATA[0].afterAction;
-  showContinue();
+  revealWords(agumSpeech, PLANET_DATA[0].afterAction, 50);
+  showAnimatedButton(continueJourneyBtn);
 });
 
 document.querySelectorAll(".star-trigger").forEach((btn) => {
@@ -227,11 +295,11 @@ document.querySelectorAll(".star-trigger").forEach((btn) => {
     playSfx(523.25 + idx * 95, 0.14);
     btn.classList.add("active-star");
     openedStars.add(idx);
-    document.getElementById("p3StarNote").textContent = PLANET_DATA[2].starMessages[idx];
+    revealWords(document.getElementById("p3StarNote"), PLANET_DATA[2].starMessages[idx], 55);
 
     if (openedStars.size === PLANET_DATA[2].starMessages.length) {
-      agumSpeech.textContent = PLANET_DATA[2].afterAction;
-      showContinue();
+      revealWords(agumSpeech, PLANET_DATA[2].afterAction, 50);
+      showAnimatedButton(continueJourneyBtn);
     }
   });
 });
@@ -239,20 +307,21 @@ document.querySelectorAll(".star-trigger").forEach((btn) => {
 document.getElementById("p4CardBtn").addEventListener("click", (e) => {
   playSfx(587.33, 0.16);
   const cardNote = document.getElementById("p4CardNote");
-  cardNote.textContent = PLANET_DATA[3].biyyaCardText;
   cardNote.classList.remove("hidden-box");
+  revealWords(cardNote, PLANET_DATA[3].biyyaCardText, 55);
   e.currentTarget.disabled = true;
-  agumSpeech.textContent = PLANET_DATA[3].afterAction;
-  showContinue();
+  revealWords(agumSpeech, PLANET_DATA[3].afterAction, 50);
+  showAnimatedButton(continueJourneyBtn);
 });
 
 document.getElementById("p5FinaleBtn").addEventListener("click", (e) => {
   playSfx(783.99, 0.25);
   const closingBox = document.getElementById("p5ClosingText");
-  closingBox.textContent = PLANET_DATA[4].closingText;
   closingBox.classList.remove("hidden-box");
+  revealWords(closingBox, PLANET_DATA[4].closingText, 58);
   e.currentTarget.disabled = true;
-  agumSpeech.textContent = PLANET_DATA[4].afterAction;
+  revealWords(agumSpeech, PLANET_DATA[4].afterAction, 50);
+  showAnimatedButton(backToStartBtn);
 });
 
 continueJourneyBtn.addEventListener("click", () => {
@@ -260,6 +329,8 @@ continueJourneyBtn.addEventListener("click", () => {
     goToPlanet(activePlanet + 1);
   }
 });
+
+backToStartBtn.addEventListener("click", backToOpening);
 
 const nebulaA = document.getElementById("nebulaA");
 const nebulaB = document.getElementById("nebulaB");
@@ -310,3 +381,9 @@ function renderStars() {
 window.addEventListener("resize", buildStars);
 buildStars();
 renderStars();
+
+revealWords(
+  openingLine,
+  "Halo! Aku Agum, pemandu perjalananmu. Tekan Start Journey biar UFO kita mulai meluncur ke galaksi!",
+  52
+);
